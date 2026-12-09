@@ -134,8 +134,8 @@ are out of date.
 
 ## Release status
 
-This SDK has not been published. It remains marked `private` until the first public release is
-explicitly approved. The package is configured for public access when that release is authorized.
+The initial public release is version `0.1.0`. Check the
+[npm package page](https://www.npmjs.com/package/@euinvoiceapi/client) for availability.
 
 ## License
 
