@@ -2,9 +2,30 @@
   "name": "@euinvoiceapi/client",
   "version": "0.1.0",
   "private": true,
-  "description": "Generated TypeScript client for the EU Invoice API",
+  "description": "TypeScript/JavaScript client for the EU Invoice API (EN 16931, XRechnung, ZUGFeRD)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/euinvoiceapi/euinvoice-api-js.git"
+  },
+  "homepage": "https://euinvoiceapi.com/docs",
+  "bugs": {
+    "url": "https://github.com/euinvoiceapi/euinvoice-api-js/issues"
+  },
+  "keywords": [
+    "e-invoicing",
+    "einvoice-api",
+    "en16931",
+    "xrechnung",
+    "zugferd",
+    "typescript",
+    "javascript",
+    "sdk",
+    "openapi",
+    "kosit"
+  ],
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -15,16 +36,19 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "generate": "node scripts/prepare-openapi.mjs && openapi-generator-cli generate -g typescript-fetch -i .tmp/openapi-for-generator.json -o src/generated -c openapi-generator-config.json && node scripts/finalize-generated.mjs",
+    "generate:check": "node scripts/check-generated.mjs",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:consumer": "node scripts/test-consumer-install.mjs"
   },
   "devDependencies": {
     "@openapitools/openapi-generator-cli": "2.44.1",

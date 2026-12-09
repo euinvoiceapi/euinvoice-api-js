@@ -28,7 +28,11 @@ const invoice = {
     },
   },
   buyerReference: '04011000-12345-03',
-  sellerContact: { name: 'Accounts Receivable' },
+  sellerContact: {
+    name: 'Accounts Receivable',
+    telephone: '+49 30 12345678',
+    electronicMail: 'billing@example.test',
+  },
   payment: { meansCode: '58', payeeAccountIdentifier: 'DE89370400440532013000' },
   currency: 'EUR',
   items: [

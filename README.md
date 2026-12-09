@@ -1,12 +1,12 @@
 # EU Invoice API TypeScript client
 
-Generated TypeScript client for the EU Invoice API. This repository is a local proof of
-concept and is not published to npm.
+TypeScript/JavaScript client for the EU Invoice API. This SDK is under development and is not
+published to npm yet.
 
 ## Requirements
 
-- Node.js 20 or later
-- Java 17 or later (OpenAPI Generator)
+- Node.js 20 or later to use the client
+- Node.js 22 or later and Java 17 or later to regenerate the client
 
 ## Build the client
 
@@ -14,20 +14,69 @@ concept and is not published to npm.
 npm ci
 npm run generate
 npm run build
+npm test
+npm run test:consumer
 ```
 
 The client is generated from `openapi/openapi.json`, a snapshot of the public API OpenAPI
 document. Update that file from the API repository's `openapi.json` when the contract changes,
 then regenerate and review the generated diff.
 
-## Local usage
+## Usage
 
 ```ts
-import { EuInvoiceClient } from '@euinvoiceapi/client';
+import {
+  EuInvoiceClient,
+  InvoiceLineItemDtoVatCategoryEnum,
+  type InputInvoiceDto,
+} from '@euinvoiceapi/client';
 
-const client = new EuInvoiceClient({
-  apiKey: requireApiKey(),
-});
+const apiKey = process.env.EUINVOICE_API_KEY;
+if (!apiKey) throw new Error('Set EUINVOICE_API_KEY before using the client.');
+
+const client = new EuInvoiceClient({ apiKey });
+
+const invoice: InputInvoiceDto = {
+  invoiceNumber: 'INV-2025-001',
+  issueDate: '2025-03-08',
+  seller: {
+    name: 'Example Seller GmbH',
+    vatId: 'DE123456789',
+    electronicAddress: { value: 'seller@example.com', schemeId: 'EM' },
+    address: {
+      streetName: 'Hauptstrasse 1',
+      city: 'Berlin',
+      postalCode: '10115',
+      countryCode: 'DE',
+    },
+  },
+  buyer: {
+    name: 'Example Buyer GmbH',
+    electronicAddress: { value: 'ap@example.com', schemeId: 'EM' },
+    address: {
+      streetName: 'Nebenstrasse 2',
+      city: 'Munich',
+      postalCode: '80331',
+      countryCode: 'DE',
+    },
+  },
+  buyerReference: '04011000-12345-03',
+  sellerContact: {
+    name: 'Accounts Receivable',
+    telephone: '+49 30 12345678',
+    electronicMail: 'billing@example.com',
+  },
+  payment: { meansCode: '58', payeeAccountIdentifier: 'DE89370400440532013000' },
+  currency: 'EUR',
+  items: [{
+    description: 'Monthly software subscription',
+    quantity: '1',
+    unitCode: 'HUR',
+    unitPrice: '49.00',
+    vatCategory: InvoiceLineItemDtoVatCategoryEnum.S,
+    vatRate: '19',
+  }],
+};
 
 const xml = await client.generateXRechnung({
   syntax: 'ubl',
@@ -35,33 +84,48 @@ const xml = await client.generateXRechnung({
 });
 ```
 
-Use `client.validateInvoice(blob, 'application/pdf')` for PDF input. The XML/PDF content type
-is explicit because the OpenAPI contract advertises several media types for the same raw-body
-operation.
+`generateZugferd` returns a `Blob`/`File` (with the response filename when provided). For
+invoice parsing and validation, pass a `Blob` and specify the document media type:
 
 ```ts
-function requireApiKey(): string {
-  const apiKey = process.env.EUINVOICE_API_KEY;
-  if (!apiKey) {
-    throw new Error('Set EUINVOICE_API_KEY before using the client.');
-  }
-  return apiKey;
+const report = await client.validateInvoice(pdfBlob, 'application/pdf');
+if (!report.valid) {
+  console.log(report.issues);
 }
 ```
+
+In Node.js, create a `Blob` from file bytes, for example `new Blob([await readFile('invoice.pdf')])`.
 
 ## Important behavior
 
 - The API key is sent in the `X-API-Key` header.
-- XML/PDF generation and authenticated validation call production endpoints by default and
-  may consume credits. Configure a local mock `basePath` when testing.
+- The default base URL is the live production API. Generation, parsing, and authenticated
+  validation may consume credits; use a local mock `basePath` when testing.
 - Validation can return HTTP 200 with `valid: false`; inspect the report.
 - Do not automatically retry billed POST requests.
 - Never log or commit API keys, invoice payloads, generated documents, or customer data.
 
-## npm publishing
+Non-2xx responses are thrown as `ResponseError`; inspect its `response.status` and response
+body as appropriate. Do not log sensitive request or response content.
+
+## Development
+
+```bash
+npm ci
+npm run generate
+npm test
+npm run typecheck
+npm run test:consumer
+npm audit
+```
+
+`npm run generate:check` regenerates the API code and fails if the checked-in generated files
+are out of date.
+
+## Release status
 
 The package is intentionally marked `private` until npm scope ownership, publishing access,
-the API contract, generated binary behavior, and release support are confirmed.
+the API contract, package installation, and release support are confirmed.
 
 ## License
 
