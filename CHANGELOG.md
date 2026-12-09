@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-10
 
-- Prepare the initial TypeScript/JavaScript client for the EU Invoice API, generated from its
-  public OpenAPI specification.
+- Initial generated TypeScript/JavaScript SDK for the EU Invoice API.
+- Support invoice generation, parsing, and validation operations.
