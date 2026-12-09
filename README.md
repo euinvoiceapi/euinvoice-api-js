@@ -134,8 +134,8 @@ are out of date.
 
 ## Release status
 
-The package is intentionally marked `private` until npm scope ownership, publishing access,
-the API contract, package installation, and release support are confirmed.
+This SDK has not been published. It remains marked `private` until the first public release is
+explicitly approved. The package is configured for public access when that release is authorized.
 
 ## License
 

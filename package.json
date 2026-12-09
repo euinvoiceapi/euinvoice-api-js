@@ -2,8 +2,12 @@
   "name": "@euinvoiceapi/client",
   "version": "0.1.0",
   "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "TypeScript/JavaScript client for the EU Invoice API (EN 16931, XRechnung, ZUGFeRD)",
   "license": "MIT",
+  "author": "MZ Art-Dev Mateusz Zastawny",
   "repository": {
     "type": "git",
     "url": "https://github.com/euinvoiceapi/euinvoice-api-js.git"
