@@ -1,0 +1,323 @@
+# InvoicesApi
+
+All URIs are relative to *https://euinvoiceapi.com*
+
+| Method | HTTP request | Description |
+|------------- | ------------- | -------------|
+| [**invoicesControllerGenerateXRechnung**](InvoicesApi.md#invoicescontrollergeneratexrechnung) | **POST** /v1/markets/de/invoices/generate/xrechnung | Generate and validate an XRechnung invoice |
+| [**invoicesControllerGenerateZugferd**](InvoicesApi.md#invoicescontrollergeneratezugferd) | **POST** /v1/markets/de/invoices/generate/zugferd | Generate a ZUGFeRD PDF/A-3b invoice |
+| [**invoicesControllerParseInvoice**](InvoicesApi.md#invoicescontrollerparseinvoice) | **POST** /v1/markets/de/invoices/parse | Parse an XRechnung XML or ZUGFeRD PDF invoice |
+| [**invoicesControllerValidateInvoice**](InvoicesApi.md#invoicescontrollervalidateinvoice) | **POST** /v1/markets/de/invoices/validate | Validate XRechnung XML or a PDF containing embedded invoice XML |
+
+
+
+## invoicesControllerGenerateXRechnung
+
+> string invoicesControllerGenerateXRechnung(syntax, inputInvoiceDto)
+
+Generate and validate an XRechnung invoice
+
+Generates UBL or CII XML from invoice data, validates it with KoSIT, and returns XML only when valid. If KoSIT rejects the generated invoice, the API returns HTTP 400 with code INVOICE_VALIDATION_FAILED and rule violations in details.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  InvoicesApi,
+} from '@euinvoiceapi/client';
+import type { InvoicesControllerGenerateXRechnungRequest } from '@euinvoiceapi/client';
+
+async function example() {
+  console.log("🚀 Testing @euinvoiceapi/client SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new InvoicesApi(config);
+
+  const body = {
+    // 'ubl' | 'cii' | XML syntax to generate.
+    syntax: syntax_example,
+    // InputInvoiceDto | Canonical invoice data used to generate XRechnung XML.
+    inputInvoiceDto: {"invoiceTypeCode":"380","invoiceNumber":"INV-2025-SIMPLE-001","issueDate":"2025-03-08","seller":{"name":"Example Seller GmbH","vatId":"DE123456789","electronicAddress":{"value":"seller@example.com","schemeId":"EM"},"address":{"streetName":"Hauptstrasse 1","city":"Berlin","postalCode":"10115","countryCode":"DE"}},"buyer":{"name":"Example Buyer GmbH","electronicAddress":{"value":"ap@example.com","schemeId":"EM"},"address":{"streetName":"Nebenstrasse 2","city":"Munich","postalCode":"80331","countryCode":"DE"}},"buyerReference":"04011000-12345-03","sellerContact":{"name":"Accounts Receivable","telephone":"+49 30 12345678","electronicMail":"billing@example.com"},"payment":{"meansCode":"58","payeeAccountIdentifier":"DE89370400440532013000"},"currency":"EUR","items":[{"description":"Monthly software subscription","quantity":"1","unitCode":"HUR","unitPrice":"49.00","vatCategory":"S","vatRate":"19"}]},
+  } satisfies InvoicesControllerGenerateXRechnungRequest;
+
+  try {
+    const data = await api.invoicesControllerGenerateXRechnung(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **syntax** | `ubl`, `cii` | XML syntax to generate. | [Defaults to `undefined`] [Enum: ubl, cii] |
+| **inputInvoiceDto** | [InputInvoiceDto](InputInvoiceDto.md) | Canonical invoice data used to generate XRechnung XML. | |
+
+### Return type
+
+**string**
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/xml`, `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Validated XRechnung XML. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **400** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **401** | Normalized API error response. |  -  |
+| **402** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **409** | Normalized API error response. |  -  |
+| **500** | Normalized API error response. |  -  |
+| **503** | Normalized API error response. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## invoicesControllerGenerateZugferd
+
+> Blob invoicesControllerGenerateZugferd(inputInvoiceDto)
+
+Generate a ZUGFeRD PDF/A-3b invoice
+
+Generates CII XRechnung XML, validates it with KoSIT, renders a PDF/A-1b invoice, and embeds the validated XML using the ZUGFeRD XRECHNUNG profile. If KoSIT rejects the generated invoice, the API returns HTTP 400 with code INVOICE_VALIDATION_FAILED and rule violations in details.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  InvoicesApi,
+} from '@euinvoiceapi/client';
+import type { InvoicesControllerGenerateZugferdRequest } from '@euinvoiceapi/client';
+
+async function example() {
+  console.log("🚀 Testing @euinvoiceapi/client SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new InvoicesApi(config);
+
+  const body = {
+    // InputInvoiceDto | Canonical invoice data used to generate the embedded CII XRechnung.
+    inputInvoiceDto: {"invoiceTypeCode":"380","invoiceNumber":"INV-2025-SIMPLE-001","issueDate":"2025-03-08","seller":{"name":"Example Seller GmbH","vatId":"DE123456789","electronicAddress":{"value":"seller@example.com","schemeId":"EM"},"address":{"streetName":"Hauptstrasse 1","city":"Berlin","postalCode":"10115","countryCode":"DE"}},"buyer":{"name":"Example Buyer GmbH","electronicAddress":{"value":"ap@example.com","schemeId":"EM"},"address":{"streetName":"Nebenstrasse 2","city":"Munich","postalCode":"80331","countryCode":"DE"}},"buyerReference":"04011000-12345-03","sellerContact":{"name":"Accounts Receivable","telephone":"+49 30 12345678","electronicMail":"billing@example.com"},"payment":{"meansCode":"58","payeeAccountIdentifier":"DE89370400440532013000"},"currency":"EUR","items":[{"description":"Monthly software subscription","quantity":"1","unitCode":"HUR","unitPrice":"49.00","vatCategory":"S","vatRate":"19"}]},
+  } satisfies InvoicesControllerGenerateZugferdRequest;
+
+  try {
+    const data = await api.invoicesControllerGenerateZugferd(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **inputInvoiceDto** | [InputInvoiceDto](InputInvoiceDto.md) | Canonical invoice data used to generate the embedded CII XRechnung. | |
+
+### Return type
+
+**Blob**
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/pdf`, `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | PDF/A-3b with the validated XRechnung XML embedded as xrechnung.xml. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **400** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **401** | Normalized API error response. |  -  |
+| **402** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **409** | Normalized API error response. |  -  |
+| **500** | Normalized API error response. |  -  |
+| **503** | Normalized API error response. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## invoicesControllerParseInvoice
+
+> InputInvoiceDto invoicesControllerParseInvoice(body)
+
+Parse an XRechnung XML or ZUGFeRD PDF invoice
+
+Extracts the invoice XML from PDF when needed and maps supported UBL or CII fields to the canonical invoice data shape.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  InvoicesApi,
+} from '@euinvoiceapi/client';
+import type { InvoicesControllerParseInvoiceRequest } from '@euinvoiceapi/client';
+
+async function example() {
+  console.log("🚀 Testing @euinvoiceapi/client SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new InvoicesApi(config);
+
+  const body = {
+    // Blob | Raw XRechnung XML or a PDF containing exactly one embedded XML invoice.
+    body: BINARY_DATA_HERE,
+  } satisfies InvoicesControllerParseInvoiceRequest;
+
+  try {
+    const data = await api.invoicesControllerParseInvoice(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **body** | `Blob` | Raw XRechnung XML or a PDF containing exactly one embedded XML invoice. | |
+
+### Return type
+
+[**InputInvoiceDto**](InputInvoiceDto.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/xml`, `text/xml`, `application/pdf`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Parsed invoice mapped to the canonical invoice data shape. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **400** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **401** | Normalized API error response. |  -  |
+| **402** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **409** | Normalized API error response. |  -  |
+| **500** | Normalized API error response. |  -  |
+| **503** | Normalized API error response. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## invoicesControllerValidateInvoice
+
+> InvoiceValidationReportDto invoicesControllerValidateInvoice(body)
+
+Validate XRechnung XML or a PDF containing embedded invoice XML
+
+Accepts raw XML or PDF bytes. For PDF input, the embedded XML is extracted and validated; PDF/A-3 conformance is not checked. A completed validation returns HTTP 200 with valid true or false and the KoSIT issues.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  InvoicesApi,
+} from '@euinvoiceapi/client';
+import type { InvoicesControllerValidateInvoiceRequest } from '@euinvoiceapi/client';
+
+async function example() {
+  console.log("🚀 Testing @euinvoiceapi/client SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new InvoicesApi(config);
+
+  const body = {
+    // Blob | Raw XML or PDF bytes. PDF validation checks only its embedded XML.
+    body: BINARY_DATA_HERE,
+  } satisfies InvoicesControllerValidateInvoiceRequest;
+
+  try {
+    const data = await api.invoicesControllerValidateInvoice(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **body** | `Blob` | Raw XML or PDF bytes. PDF validation checks only its embedded XML. | |
+
+### Return type
+
+[**InvoiceValidationReportDto**](InvoiceValidationReportDto.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/xml`, `text/xml`, `application/pdf`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Validation report for the submitted invoice document. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **400** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **401** | Normalized API error response. |  -  |
+| **402** | Normalized API error response. |  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **409** | Normalized API error response. |  -  |
+| **500** | Normalized API error response. |  -  |
+| **503** | Normalized API error response. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+

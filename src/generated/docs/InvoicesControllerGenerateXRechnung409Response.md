@@ -1,0 +1,42 @@
+
+# InvoicesControllerGenerateXRechnung409Response
+
+
+## Properties
+
+Name | Type
+------------ | -------------
+`statusCode` | number
+`code` | string
+`message` | string
+`resolution` | string
+`details` | [Array&lt;InvoicesControllerGenerateXRechnung400ResponseDetailsInner&gt;](InvoicesControllerGenerateXRechnung400ResponseDetailsInner.md)
+
+## Example
+
+```typescript
+import type { InvoicesControllerGenerateXRechnung409Response } from '@euinvoiceapi/client'
+
+// TODO: Update the object below with actual values
+const example = {
+  "statusCode": 409,
+  "code": DUPLICATE_INVOICE_REQUEST,
+  "message": A matching invoice request is already in progress.,
+  "resolution": Wait for the matching request to finish, then retry.,
+  "details": null,
+} satisfies InvoicesControllerGenerateXRechnung409Response
+
+console.log(example)
+
+// Convert the instance to a JSON string
+const exampleJSON: string = JSON.stringify(example)
+console.log(exampleJSON)
+
+// Parse the JSON string back to an object
+const exampleParsed = JSON.parse(exampleJSON) as InvoicesControllerGenerateXRechnung409Response
+console.log(exampleParsed)
+```
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+

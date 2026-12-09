@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { EuInvoiceClient, ResponseError } from '../dist/index.js';
+
+const apiKey = 'synthetic-test-api-key';
+const invoice = {
+  invoiceNumber: 'SDK-POC-001',
+  issueDate: '2026-12-09',
+  seller: {
+    name: 'Example Seller GmbH',
+    vatId: 'DE123456789',
+    electronicAddress: { value: 'seller@example.test', schemeId: 'EM' },
+    address: {
+      streetName: 'Hauptstrasse 1',
+      city: 'Berlin',
+      postalCode: '10115',
+      countryCode: 'DE',
+    },
+  },
+  buyer: {
+    name: 'Example Buyer GmbH',
+    electronicAddress: { value: 'buyer@example.test', schemeId: 'EM' },
+    address: {
+      streetName: 'Nebenstrasse 2',
+      city: 'Munich',
+      postalCode: '80331',
+      countryCode: 'DE',
+    },
+  },
+  buyerReference: '04011000-12345-03',
+  sellerContact: { name: 'Accounts Receivable' },
+  payment: { meansCode: '58', payeeAccountIdentifier: 'DE89370400440532013000' },
+  currency: 'EUR',
+  items: [
+    {
+      description: 'Monthly software subscription',
+      quantity: '1',
+      unitCode: 'HUR',
+      unitPrice: '49.00',
+      vatCategory: 'S',
+      vatRate: '19',
+    },
+  ],
+};
+
+test('generation sends the API key and invoice JSON and returns XML text', async () => {
+  const calls = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    basePath: 'http://127.0.0.1:8080',
+    fetchApi: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return new Response('<Invoice/>', {
+        headers: { 'content-type': 'application/xml' },
+      });
+    },
+  });
+
+  const xml = await client.generateXRechnung({ syntax: 'ubl', inputInvoiceDto: invoice });
+
+  assert.equal(xml, '<Invoice/>');
+  assert.equal(calls.length, 1);
+  assert.equal(
+    calls[0].url,
+    'http://127.0.0.1:8080/v1/markets/de/invoices/generate/xrechnung?syntax=ubl',
+  );
+  assert.equal(calls[0].init.headers['X-API-Key'], apiKey);
+  assert.equal(calls[0].init.headers['Content-Type'], 'application/json');
+  assert.equal(JSON.parse(calls[0].init.body).invoiceNumber, invoice.invoiceNumber);
+});
+
+test('ZUGFeRD generation returns the PDF bytes and response filename', async () => {
+  const pdfBytes = Uint8Array.from([0x25, 0x50, 0x44, 0x46]);
+  const calls = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    basePath: 'http://127.0.0.1:8080',
+    fetchApi: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return new Response(pdfBytes, {
+        headers: {
+          'content-disposition': 'attachment; filename="invoice.pdf"',
+          'content-type': 'application/pdf',
+        },
+      });
+    },
+  });
+
+  const pdf = await client.generateZugferd({ inputInvoiceDto: invoice });
+
+  assert.equal(calls[0].init.headers['X-API-Key'], apiKey);
+  assert.equal(calls[0].init.headers['Content-Type'], 'application/json');
+  assert.equal(pdf.name, 'invoice.pdf');
+  assert.deepEqual(new Uint8Array(await pdf.arrayBuffer()), pdfBytes);
+});
+
+test('validation accepts the selected PDF media type and preserves valid=false', async () => {
+  const pdfBytes = Uint8Array.from([0x25, 0x50, 0x44, 0x46]);
+  const calls = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    basePath: 'http://127.0.0.1:8080',
+    fetchApi: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return Response.json({
+        valid: false,
+        inputFormat: 'pdf',
+        validatorVersion: 'KoSIT test',
+        issues: [],
+      });
+    },
+  });
+
+  const result = await client.validateInvoice(new Blob([pdfBytes]), 'application/pdf');
+
+  assert.equal(calls[0].url, 'http://127.0.0.1:8080/v1/markets/de/invoices/validate');
+  assert.equal(calls[0].init.headers['X-API-Key'], apiKey);
+  assert.equal(calls[0].init.headers['Content-Type'], 'application/pdf');
+  assert.deepEqual(
+    new Uint8Array(await calls[0].init.body.arrayBuffer()),
+    pdfBytes,
+  );
+  assert.equal(result.valid, false);
+});
+
+test('parsing sends the selected XML media type and returns typed invoice data', async () => {
+  const calls = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    basePath: 'http://127.0.0.1:8080',
+    fetchApi: async (url, init) => {
+      calls.push({ url: String(url), init });
+      return Response.json(invoice);
+    },
+  });
+
+  const parsed = await client.parseInvoice(new Blob(['<Invoice/>']), 'text/xml');
+
+  assert.equal(calls[0].init.headers['X-API-Key'], apiKey);
+  assert.equal(calls[0].init.headers['Content-Type'], 'text/xml');
+  assert.equal(await calls[0].init.body.text(), '<Invoice/>');
+  assert.equal(parsed.invoiceNumber, invoice.invoiceNumber);
+});
+
+test('failed billed requests are surfaced and never automatically retried', async () => {
+  let requestCount = 0;
+  const client = new EuInvoiceClient({
+    apiKey,
+    basePath: 'http://127.0.0.1:8080',
+    fetchApi: async () => {
+      requestCount += 1;
+      return Response.json({ code: 'TEMPORARY_FAILURE' }, { status: 503 });
+    },
+  });
+
+  await assert.rejects(
+    client.generateXRechnung({ syntax: 'ubl', inputInvoiceDto: invoice }),
+    (error) => error instanceof ResponseError && error.response.status === 503,
+  );
+  assert.equal(requestCount, 1);
+});
