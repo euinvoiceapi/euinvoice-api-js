@@ -19,8 +19,18 @@ npm run test:consumer
 ```
 
 The client is generated from `openapi/openapi.json`, a snapshot of the public API OpenAPI
-document. Update that file from the API repository's `openapi.json` when the contract changes,
-then regenerate and review the generated diff.
+document at <https://euinvoiceapi.com/openapi.json>. The `Update generated client` workflow
+checks the published document daily and can also be run manually. When it changes, the workflow
+regenerates the client, runs the checks, and opens or updates a pull request for review. It never
+merges the pull request or publishes the package.
+
+To update the snapshot locally, fetch the public document and run the generator:
+
+```bash
+curl --fail --silent --show-error --location https://euinvoiceapi.com/openapi.json --output openapi/openapi.json
+npm run generate
+npm run generate:check
+```
 
 ## Usage
 
