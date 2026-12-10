@@ -1,7 +1,7 @@
 # EU Invoice API TypeScript client
 
-TypeScript/JavaScript client for the EU Invoice API. This SDK is under development and is not
-published to npm yet.
+TypeScript/JavaScript client for the EU Invoice API, published on npm as
+[`@euinvoiceapi/client`](https://www.npmjs.com/package/@euinvoiceapi/client).
 
 ## Requirements
 
@@ -132,10 +132,13 @@ npm audit
 `npm run generate:check` regenerates the API code and fails if the checked-in generated files
 are out of date.
 
-## Release status
+## Install
 
-The initial public release is version `0.1.0`. Check the
-[npm package page](https://www.npmjs.com/package/@euinvoiceapi/client) for availability.
+Install the published SDK from npm:
+
+```bash
+npm install @euinvoiceapi/client
+```
 
 ## License
 
