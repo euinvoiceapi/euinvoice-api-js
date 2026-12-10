@@ -393,6 +393,14 @@
             "description": "Validated XRechnung XML.",
             "content": { "application/xml": { "schema": { "type": "string" } } },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -465,6 +473,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -523,6 +539,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "402": {
@@ -575,6 +601,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -636,6 +670,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "500": {
@@ -684,6 +728,16 @@
                       "resolution": "Retry later. Contact support if the problem persists."
                     }
                   }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
                 }
               }
             }
@@ -751,6 +805,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           }
         },
@@ -809,6 +873,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -911,6 +983,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -969,6 +1049,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "402": {
@@ -1021,6 +1111,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -1082,6 +1180,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "500": {
@@ -1130,6 +1238,16 @@
                       "resolution": "Retry later. Contact support if the problem persists."
                     }
                   }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
                 }
               }
             }
@@ -1197,6 +1315,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           }
         },
@@ -1207,7 +1335,7 @@
     },
     "/v1/markets/de/invoices/generate/zugferd": {
       "post": {
-        "description": "Generates CII XRechnung XML, validates it with KoSIT, renders a PDF/A-1b invoice, and embeds the validated XML using the ZUGFeRD XRECHNUNG profile. If KoSIT rejects the generated invoice, the API returns HTTP 400 with code INVOICE_VALIDATION_FAILED and rule violations in details.",
+        "description": "Generates CII XRechnung XML, validates it with KoSIT, renders a PDF/A-1b business template, and uses Mustangproject to embed the validated XML in a PDF/A-3b document using the ZUGFeRD XRECHNUNG profile. If KoSIT rejects the generated invoice, the API returns HTTP 400 with code INVOICE_VALIDATION_FAILED and rule violations in details.",
         "operationId": "InvoicesController_generateZugferd",
         "parameters": [],
         "requestBody": {
@@ -1591,6 +1719,14 @@
               "application/pdf": { "schema": { "type": "string", "format": "binary" } }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 2 }
@@ -1663,6 +1799,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 2 }
@@ -1721,6 +1865,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "402": {
@@ -1773,6 +1927,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 2 }
@@ -1834,6 +1996,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "500": {
@@ -1882,6 +2054,16 @@
                       "resolution": "Retry later. Contact support if the problem persists."
                     }
                   }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
                 }
               }
             }
@@ -1959,6 +2141,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           }
         },
@@ -1984,6 +2176,14 @@
               "application/json": { "schema": { "$ref": "#/components/schemas/InputInvoiceDto" } }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -2086,6 +2286,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -2144,6 +2352,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "402": {
@@ -2196,6 +2414,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 1 }
@@ -2257,6 +2483,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "500": {
@@ -2305,6 +2541,16 @@
                       "resolution": "Retry later. Contact support if the problem persists."
                     }
                   }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
                 }
               }
             }
@@ -2360,6 +2606,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           }
         },
@@ -2388,6 +2644,14 @@
               }
             },
             "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
               "X-Credits-Cost": {
                 "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
                 "schema": { "type": "integer", "minimum": 0, "example": 0 }
@@ -2446,6 +2710,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "500": {
@@ -2496,6 +2770,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           }
         },
@@ -2530,6 +2814,16 @@
                       ]
                     }
                   }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
                 }
               }
             }
@@ -2582,6 +2876,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           },
           "500": {
@@ -2632,6 +2936,16 @@
                   }
                 }
               }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
             }
           }
         },
@@ -2644,7 +2958,7 @@
   "info": {
     "title": "EU Invoice API",
     "description": "Generate, validate, and parse German XRechnung and ZUGFeRD invoices. Authenticate integration API requests with the X-API-Key header. Invoice data is processed in memory and is not included in usage history.",
-    "version": "1.0.0",
+    "version": "1.1.1",
     "contact": {}
   },
   "tags": [],
