@@ -1,6 +1,6 @@
 {
   "name": "@euinvoiceapi/client",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publishConfig": {
     "access": "public"
   },
@@ -47,7 +47,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "generate": "node scripts/prepare-openapi.mjs && openapi-generator-cli generate -g typescript-fetch -i .tmp/openapi-for-generator.json -o src/generated -c openapi-generator-config.json && node scripts/finalize-generated.mjs",
+    "generate": "node scripts/prepare-openapi.mjs && openapi-generator-cli generate -g typescript-fetch -i .tmp/openapi-for-generator.json -o src/generated -c .tmp/openapi-generator-config.json && node scripts/finalize-generated.mjs",
     "generate:check": "node scripts/check-generated.mjs",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
