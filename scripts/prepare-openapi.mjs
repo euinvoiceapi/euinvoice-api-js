@@ -17,8 +17,20 @@ for (const path of [
   '/v1/markets/de/invoices/parse',
 ]) {
   const requestBody = spec.paths[path]?.post?.requestBody;
-  for (const mediaType of Object.values(requestBody?.content ?? {})) {
-    mediaType.schema ??= { type: 'string', format: 'binary' };
+  const content = requestBody?.content;
+  if (!content || Object.keys(content).length === 0) {
+    throw new Error(`Missing document request body content for ${path}`);
+  }
+  for (const [type, mediaType] of Object.entries(content)) {
+    if (!['application/xml', 'text/xml', 'application/pdf'].includes(type)) {
+      throw new Error(`Unsupported document media type ${type} for ${path}`);
+    }
+    const schema = mediaType.schema;
+    if (schema !== undefined &&
+        (schema?.type !== 'string' || (schema.format !== undefined && schema.format !== 'binary'))) {
+      throw new Error(`Unsupported document schema for ${type} at ${path}`);
+    }
+    mediaType.schema = { ...schema, type: 'string', format: 'binary' };
   }
 }
 

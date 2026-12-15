@@ -145,7 +145,9 @@ npm audit
 ```
 
 `npm run generate:check` regenerates the API code and fails if the checked-in generated files
-are out of date.
+are out of date. Before generation, XML and PDF request bodies for invoice parsing and validation
+are normalized to binary so the generated client accepts raw `Blob` data for every supported
+document format.
 
 ## Install
 
