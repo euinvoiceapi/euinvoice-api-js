@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Add optional ZUGFeRD 2.5.2 and 2.6 rulesets for invoice validation.
+- Preserve binary XML and PDF request types when regenerating the client.
+- Update the public API snapshot to OpenAPI 1.2.0.
+
 ## 0.1.2
 
 - Refresh the generated SDK documentation from EU Invoice API OpenAPI 1.1.1.
