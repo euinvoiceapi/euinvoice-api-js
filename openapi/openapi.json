@@ -825,13 +825,25 @@
     },
     "/v1/markets/de/invoices/validate": {
       "post": {
-        "description": "Accepts raw XML or PDF bytes. For PDF input, the embedded XML is extracted and validated; PDF/A-3 conformance is not checked. A completed validation returns HTTP 200 with valid true or false and the KoSIT issues.",
+        "description": "Accepts raw XML or PDF bytes. Omit ruleset for the existing KoSIT validation, or select ZUGFeRD 2.5.2 or 2.6 to check EN 16931 CII against its XSD and Schematron. PDFs are checked only for their embedded invoice XML, not PDF/A-3 conformance or consistency with the visible PDF. Completed checks return HTTP 200, including invalid documents and a profile mismatch (ZUGFERD_PROFILE_UNSUPPORTED). Engine unavailability returns HTTP 503.",
         "operationId": "InvoicesController_validateInvoice",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "ruleset",
+            "required": false,
+            "in": "query",
+            "description": "Selects the ZUGFeRD EN 16931 XML rules to apply. Omit for the existing KoSIT validation. This selects a rule set, not the detected version of the input document.",
+            "schema": { "enum": ["zugferd-2.5.2", "zugferd-2.6"], "type": "string" }
+          }
+        ],
         "requestBody": {
-          "required": true,
           "description": "Raw XML or PDF bytes. PDF validation checks only its embedded XML.",
-          "content": { "application/xml": {}, "text/xml": {}, "application/pdf": {} }
+          "required": true,
+          "content": {
+            "application/xml": { "schema": { "type": "string" } },
+            "text/xml": { "schema": { "type": "string" } },
+            "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+          }
         },
         "responses": {
           "200": {
@@ -840,6 +852,15 @@
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/InvoiceValidationReportDto" },
                 "examples": {
+                  "zugferd": {
+                    "summary": "Embedded XML passes the selected ZUGFeRD 2.6 EN 16931 rules",
+                    "value": {
+                      "valid": true,
+                      "inputFormat": "pdf",
+                      "validatorVersion": "ZUGFeRD 2.6 EN 16931",
+                      "issues": []
+                    }
+                  },
                   "valid": {
                     "summary": "Invoice passes KoSIT validation",
                     "value": {
@@ -2165,9 +2186,13 @@
         "operationId": "InvoicesController_parseInvoice",
         "parameters": [],
         "requestBody": {
-          "required": true,
           "description": "Raw XRechnung XML or a PDF containing exactly one embedded XML invoice.",
-          "content": { "application/xml": {}, "text/xml": {}, "application/pdf": {} }
+          "required": true,
+          "content": {
+            "application/xml": { "schema": { "type": "string" } },
+            "text/xml": { "schema": { "type": "string" } },
+            "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+          }
         },
         "responses": {
           "200": {
@@ -2958,7 +2983,7 @@
   "info": {
     "title": "EU Invoice API",
     "description": "Generate, validate, and parse German XRechnung and ZUGFeRD invoices. Authenticate integration API requests with the X-API-Key header. Invoice data is processed in memory and is not included in usage history.",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "contact": {}
   },
   "tags": [],
@@ -3048,7 +3073,7 @@
           },
           "validatorVersion": {
             "type": "string",
-            "description": "KoSIT validator version used for this report.",
+            "description": "KoSIT validator version or the explicitly selected ZUGFeRD EN 16931 rule-set release. It does not identify the release of the submitted document.",
             "minLength": 1
           },
           "issues": {
