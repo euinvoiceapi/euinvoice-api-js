@@ -2180,6 +2180,526 @@
         "security": [{ "ApiKeyAuth": [] }]
       }
     },
+    "/v1/markets/de/invoices/generate/zugferd/en16931": {
+      "post": {
+        "description": "Generates EN 16931 CII, validates it against the selected ZUGFeRD rules, and embeds it in a PDF/A-3b document. The buyer reference (BT-10) may be omitted. Other invoice input requirements are unchanged. Rule errors return HTTP 400 with code INVOICE_VALIDATION_FAILED.",
+        "operationId": "InvoicesController_generateZugferdEn16931",
+        "parameters": [
+          {
+            "name": "ruleset",
+            "required": false,
+            "in": "query",
+            "description": "Rules used to validate the generated XML. Defaults to zugferd-2.5.2. The ruleset does not change the EN 16931 profile identifier.",
+            "schema": { "enum": ["zugferd-2.5.2", "zugferd-2.6"], "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Invoice data used to generate EN 16931 CII. BT-10 is optional.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/InputZugferdInvoiceDto" },
+              "examples": {
+                "b2b": {
+                  "summary": "B2B invoice without a buyer reference",
+                  "value": {
+                    "invoiceTypeCode": "380",
+                    "invoiceNumber": "INV-2025-SIMPLE-001",
+                    "issueDate": "2025-03-08",
+                    "seller": {
+                      "name": "Example Seller GmbH",
+                      "vatId": "DE123456789",
+                      "electronicAddress": { "value": "seller@example.com", "schemeId": "EM" },
+                      "address": {
+                        "streetName": "Hauptstrasse 1",
+                        "city": "Berlin",
+                        "postalCode": "10115",
+                        "countryCode": "DE"
+                      }
+                    },
+                    "buyer": {
+                      "name": "Example Buyer GmbH",
+                      "electronicAddress": { "value": "ap@example.com", "schemeId": "EM" },
+                      "address": {
+                        "streetName": "Nebenstrasse 2",
+                        "city": "Munich",
+                        "postalCode": "80331",
+                        "countryCode": "DE"
+                      }
+                    },
+                    "sellerContact": {
+                      "name": "Accounts Receivable",
+                      "telephone": "+49 30 12345678",
+                      "electronicMail": "billing@example.com"
+                    },
+                    "payment": {
+                      "meansCode": "58",
+                      "payeeAccountIdentifier": "DE89370400440532013000"
+                    },
+                    "currency": "EUR",
+                    "items": [
+                      {
+                        "description": "Monthly software subscription",
+                        "quantity": "1",
+                        "unitCode": "HUR",
+                        "unitPrice": "49.00",
+                        "vatCategory": "S",
+                        "vatRate": "19"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PDF/A-3b with the validated EN 16931 CII embedded as factur-x.xml.",
+            "content": {
+              "application/pdf": { "schema": { "type": "string", "format": "binary" } }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
+              "X-Credits-Cost": {
+                "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
+                "schema": { "type": "integer", "minimum": 0, "example": 2 }
+              },
+              "X-Credits-Remaining": {
+                "description": "Credit balance after the operation is charged.",
+                "schema": { "type": "integer", "minimum": 0, "example": 98 }
+              }
+            }
+          },
+          "400": {
+            "description": "Normalized API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": { "type": "integer", "example": 400 },
+                    "code": {
+                      "type": "string",
+                      "enum": ["VALIDATION_FAILED", "INVOICE_VALIDATION_FAILED"],
+                      "example": "VALIDATION_FAILED"
+                    },
+                    "message": { "type": "string", "example": "Request validation failed." },
+                    "resolution": {
+                      "type": "string",
+                      "example": "Correct the fields listed in details and retry."
+                    },
+                    "details": {
+                      "type": "array",
+                      "example": [{ "property": "field", "constraints": ["constraint"] }],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "property": { "type": "string", "example": "field" },
+                          "constraints": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "example": ["constraint"]
+                          }
+                        },
+                        "required": ["property", "constraints"]
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "resolution"]
+                },
+                "examples": {
+                  "validationFailed": {
+                    "summary": "Request validation failed.",
+                    "value": {
+                      "statusCode": 400,
+                      "code": "VALIDATION_FAILED",
+                      "message": "Request validation failed.",
+                      "resolution": "Correct the fields listed in details and retry.",
+                      "details": [{ "property": "field", "constraints": ["constraint"] }]
+                    }
+                  },
+                  "zugferdValidationFailed": {
+                    "summary": "Invoice data did not pass the selected ZUGFeRD EN 16931 validation rules.",
+                    "value": {
+                      "statusCode": 400,
+                      "code": "INVOICE_VALIDATION_FAILED",
+                      "message": "Invoice data did not pass the selected ZUGFeRD EN 16931 validation rules.",
+                      "resolution": "Correct the invoice data indicated by the validation details and retry.",
+                      "details": [{ "property": "invoice", "constraints": ["BR-CO-10"] }]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
+              "X-Credits-Cost": {
+                "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
+                "schema": { "type": "integer", "minimum": 0, "example": 2 }
+              },
+              "X-Credits-Remaining": {
+                "description": "Credit balance after the operation is charged.",
+                "schema": { "type": "integer", "minimum": 0, "example": 98 }
+              }
+            }
+          },
+          "401": {
+            "description": "Normalized API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": { "type": "integer", "example": 401 },
+                    "code": {
+                      "type": "string",
+                      "enum": ["UNAUTHORIZED"],
+                      "example": "UNAUTHORIZED"
+                    },
+                    "message": { "type": "string", "example": "Unauthorized." },
+                    "resolution": {
+                      "type": "string",
+                      "example": "Provide valid authentication credentials."
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "property": { "type": "string", "example": "field" },
+                          "constraints": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "example": ["constraint"]
+                          }
+                        },
+                        "required": ["property", "constraints"]
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "resolution"]
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "Unauthorized.",
+                    "value": {
+                      "statusCode": 401,
+                      "code": "UNAUTHORIZED",
+                      "message": "Unauthorized.",
+                      "resolution": "Provide valid authentication credentials."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Normalized API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": { "type": "integer", "example": 402 },
+                    "code": {
+                      "type": "string",
+                      "enum": ["INSUFFICIENT_CREDITS"],
+                      "example": "INSUFFICIENT_CREDITS"
+                    },
+                    "message": { "type": "string", "example": "Insufficient credits." },
+                    "resolution": {
+                      "type": "string",
+                      "example": "Add credits to the account before retrying this operation."
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "property": { "type": "string", "example": "field" },
+                          "constraints": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "example": ["constraint"]
+                          }
+                        },
+                        "required": ["property", "constraints"]
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "resolution"]
+                },
+                "examples": {
+                  "insufficientCredits": {
+                    "summary": "Insufficient credits.",
+                    "value": {
+                      "statusCode": 402,
+                      "code": "INSUFFICIENT_CREDITS",
+                      "message": "Insufficient credits.",
+                      "resolution": "Add credits to the account before retrying this operation."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              },
+              "X-Credits-Cost": {
+                "description": "Credits charged for this operation. This header may be absent when the request is rejected before credit accounting.",
+                "schema": { "type": "integer", "minimum": 0, "example": 2 }
+              },
+              "X-Credits-Remaining": {
+                "description": "Credit balance after the operation is charged.",
+                "schema": { "type": "integer", "minimum": 0, "example": 98 }
+              }
+            }
+          },
+          "409": {
+            "description": "Normalized API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": { "type": "integer", "example": 409 },
+                    "code": {
+                      "type": "string",
+                      "enum": ["DUPLICATE_INVOICE_REQUEST"],
+                      "example": "DUPLICATE_INVOICE_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "A matching invoice request is already in progress."
+                    },
+                    "resolution": {
+                      "type": "string",
+                      "example": "Wait for the matching request to finish, then retry."
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "property": { "type": "string", "example": "field" },
+                          "constraints": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "example": ["constraint"]
+                          }
+                        },
+                        "required": ["property", "constraints"]
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "resolution"]
+                },
+                "examples": {
+                  "duplicateInvoiceRequest": {
+                    "summary": "A matching invoice request is already in progress.",
+                    "value": {
+                      "statusCode": 409,
+                      "code": "DUPLICATE_INVOICE_REQUEST",
+                      "message": "A matching invoice request is already in progress.",
+                      "resolution": "Wait for the matching request to finish, then retry."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Normalized API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": { "type": "integer", "example": 500 },
+                    "code": {
+                      "type": "string",
+                      "enum": ["INTERNAL_ERROR"],
+                      "example": "INTERNAL_ERROR"
+                    },
+                    "message": { "type": "string", "example": "Internal server error." },
+                    "resolution": {
+                      "type": "string",
+                      "example": "Retry later. Contact support if the problem persists."
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "property": { "type": "string", "example": "field" },
+                          "constraints": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "example": ["constraint"]
+                          }
+                        },
+                        "required": ["property", "constraints"]
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "resolution"]
+                },
+                "examples": {
+                  "internalError": {
+                    "summary": "Internal server error.",
+                    "value": {
+                      "statusCode": 500,
+                      "code": "INTERNAL_ERROR",
+                      "message": "Internal server error.",
+                      "resolution": "Retry later. Contact support if the problem persists."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Normalized API error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": { "type": "integer", "example": 503 },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "INVOICE_REQUEST_PROTECTION_UNAVAILABLE",
+                        "INVOICE_VALIDATION_UNAVAILABLE",
+                        "INVOICE_PDF_GENERATION_UNAVAILABLE"
+                      ],
+                      "example": "INVOICE_REQUEST_PROTECTION_UNAVAILABLE"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invoice request protection is temporarily unavailable."
+                    },
+                    "resolution": {
+                      "type": "string",
+                      "example": "Retry after a short delay. Contact support if the problem persists."
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "property": { "type": "string", "example": "field" },
+                          "constraints": {
+                            "type": "array",
+                            "items": { "type": "string" },
+                            "example": ["constraint"]
+                          }
+                        },
+                        "required": ["property", "constraints"]
+                      }
+                    }
+                  },
+                  "required": ["statusCode", "code", "message", "resolution"]
+                },
+                "examples": {
+                  "invoiceRequestProtectionUnavailable": {
+                    "summary": "Invoice request protection is temporarily unavailable.",
+                    "value": {
+                      "statusCode": 503,
+                      "code": "INVOICE_REQUEST_PROTECTION_UNAVAILABLE",
+                      "message": "Invoice request protection is temporarily unavailable.",
+                      "resolution": "Retry after a short delay. Contact support if the problem persists."
+                    }
+                  },
+                  "invoiceValidationUnavailable": {
+                    "summary": "Invoice validation is temporarily unavailable.",
+                    "value": {
+                      "statusCode": 503,
+                      "code": "INVOICE_VALIDATION_UNAVAILABLE",
+                      "message": "Invoice validation is temporarily unavailable.",
+                      "resolution": "Retry invoice validation after a short delay."
+                    }
+                  },
+                  "invoicePdfGenerationUnavailable": {
+                    "summary": "PDF generation is temporarily unavailable.",
+                    "value": {
+                      "statusCode": 503,
+                      "code": "INVOICE_PDF_GENERATION_UNAVAILABLE",
+                      "message": "PDF generation is temporarily unavailable.",
+                      "resolution": "Retry PDF generation after a short delay."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Trace-ID": {
+                "description": "Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "example": "1234567890abcdef1234567890abcdef"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Generate a ZUGFeRD EN 16931 PDF/A-3b invoice",
+        "tags": ["Invoices"],
+        "security": [{ "ApiKeyAuth": [] }]
+      }
+    },
     "/v1/markets/de/invoices/parse": {
       "post": {
         "description": "Extracts the invoice XML from PDF when needed and maps supported UBL or CII fields to the canonical invoice data shape.",
@@ -3459,7 +3979,7 @@
   "info": {
     "title": "EU Invoice API",
     "description": "Generate, validate, and parse German XRechnung and ZUGFeRD invoices. Authenticate integration API requests with the X-API-Key header. Invoice data is processed in memory and is not included in usage history.",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "contact": {}
   },
   "tags": [],
@@ -4149,6 +4669,122 @@
           "issueDate",
           "seller",
           "buyer",
+          "currency",
+          "items"
+        ]
+      },
+      "InputZugferdInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "invoiceTypeCode": {
+            "type": "string",
+            "description": "Invoice type code (BT-3); defaults to 380 (invoice). Use 381 for a credit note.",
+            "default": "380",
+            "enum": ["380", "381"]
+          },
+          "invoiceNumber": {
+            "type": "string",
+            "description": "Unique invoice identifier assigned by the seller.",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "precedingInvoiceReference": {
+            "type": "string",
+            "description": "Reference to the preceding invoice (BT-25); required when invoiceTypeCode is 381.",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "issueDate": {
+            "type": "string",
+            "description": "Invoice issue date in YYYY-MM-DD format.",
+            "minLength": 1,
+            "format": "date"
+          },
+          "seller": {
+            "description": "The supplier legal entity, its VAT ID when available, and postal address.",
+            "allOf": [{ "$ref": "#/components/schemas/InvoicePartyDto" }]
+          },
+          "buyer": {
+            "description": "The customer legal entity, its VAT ID when available, and postal address.",
+            "allOf": [{ "$ref": "#/components/schemas/InvoicePartyDto" }]
+          },
+          "purchaseOrderReference": {
+            "type": "string",
+            "description": "Buyer purchase order reference (BT-13).",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "contractReference": {
+            "type": "string",
+            "description": "Contract reference (BT-12).",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "projectReference": {
+            "type": "string",
+            "description": "Project reference (BT-11). Not supported for credit notes because UBL CreditNote has no BT-11 element.",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "actualDeliveryDate": {
+            "type": "string",
+            "description": "Actual delivery or service date (BT-72), in YYYY-MM-DD format.",
+            "format": "date"
+          },
+          "invoicingPeriod": {
+            "description": "Optional invoicing period (BG-14).",
+            "allOf": [{ "$ref": "#/components/schemas/InvoicePeriodDto" }]
+          },
+          "sellerContact": {
+            "description": "Seller contact details required by XRechnung.",
+            "allOf": [{ "$ref": "#/components/schemas/InvoiceContactDto" }]
+          },
+          "payment": {
+            "description": "Payment means and payee account details.",
+            "allOf": [{ "$ref": "#/components/schemas/InvoicePaymentDto" }]
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 three-letter currency code.",
+            "example": "EUR",
+            "minLength": 3,
+            "pattern": "^[A-Z]{3}$"
+          },
+          "allowances": {
+            "description": "Invoice-level allowances (BG-20), each assigned to a VAT category and rate.",
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InvoiceAllowanceChargeDto" }
+          },
+          "charges": {
+            "description": "Invoice-level charges (BG-21), each assigned to a VAT category and rate.",
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InvoiceAllowanceChargeDto" }
+          },
+          "items": {
+            "description": "One or more invoiced line items.",
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InvoiceLineItemDto" }
+          },
+          "buyerReference": {
+            "type": "string",
+            "description": "Optional buyer reference (BT-10). Include it if your recipient requires one.",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "invoiceNumber",
+          "issueDate",
+          "seller",
+          "buyer",
+          "sellerContact",
+          "payment",
           "currency",
           "items"
         ]

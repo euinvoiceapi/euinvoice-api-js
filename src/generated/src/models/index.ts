@@ -2,6 +2,7 @@
 /* eslint-disable */
 export * from './CreditsDto.js';
 export * from './InputInvoiceDto.js';
+export * from './InputZugferdInvoiceDto.js';
 export * from './InvoiceAllowanceChargeDto.js';
 export * from './InvoiceContactDto.js';
 export * from './InvoiceElectronicAddressDto.js';
