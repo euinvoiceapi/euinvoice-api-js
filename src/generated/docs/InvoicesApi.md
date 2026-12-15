@@ -247,11 +247,11 @@ example().catch(console.error);
 
 ## invoicesControllerValidateInvoice
 
-> InvoiceValidationReportDto invoicesControllerValidateInvoice(body)
+> InvoiceValidationReportDto invoicesControllerValidateInvoice(body, ruleset)
 
 Validate XRechnung XML or a PDF containing embedded invoice XML
 
-Accepts raw XML or PDF bytes. For PDF input, the embedded XML is extracted and validated; PDF/A-3 conformance is not checked. A completed validation returns HTTP 200 with valid true or false and the KoSIT issues.
+Accepts raw XML or PDF bytes. Omit ruleset for the existing KoSIT validation, or select ZUGFeRD 2.5.2 or 2.6 to check EN 16931 CII against its XSD and Schematron. PDFs are checked only for their embedded invoice XML, not PDF/A-3 conformance or consistency with the visible PDF. Completed checks return HTTP 200, including invalid documents and a profile mismatch (ZUGFERD_PROFILE_UNSUPPORTED). Engine unavailability returns HTTP 503.
 
 ### Example
 
@@ -273,6 +273,8 @@ async function example() {
   const body = {
     // Blob | Raw XML or PDF bytes. PDF validation checks only its embedded XML.
     body: BINARY_DATA_HERE,
+    // 'zugferd-2.5.2' | 'zugferd-2.6' | Selects the ZUGFeRD EN 16931 XML rules to apply. Omit for the existing KoSIT validation. This selects a rule set, not the detected version of the input document. (optional)
+    ruleset: ruleset_example,
   } satisfies InvoicesControllerValidateInvoiceRequest;
 
   try {
@@ -293,6 +295,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **body** | `Blob` | Raw XML or PDF bytes. PDF validation checks only its embedded XML. | |
+| **ruleset** | `zugferd-2.5.2`, `zugferd-2.6` | Selects the ZUGFeRD EN 16931 XML rules to apply. Omit for the existing KoSIT validation. This selects a rule set, not the detected version of the input document. | [Optional] [Defaults to `undefined`] [Enum: zugferd-2.5.2, zugferd-2.6] |
 
 ### Return type
 
