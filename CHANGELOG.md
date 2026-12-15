@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Add a generated operation and response models for parsing ZUGFeRD EN 16931 invoices.
+- Update the public API snapshot to OpenAPI 1.3.0.
+
 ## 0.2.0
 
 - Add optional ZUGFeRD 2.5.2 and 2.6 rulesets for invoice validation.
