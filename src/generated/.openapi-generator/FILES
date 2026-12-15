@@ -24,6 +24,13 @@ docs/InvoicesControllerGenerateXRechnung503Response.md
 docs/InvoicesControllerGenerateZugferd503Response.md
 docs/InvoicesControllerParseInvoice503Response.md
 docs/InvoicesControllerValidateInvoice400Response.md
+docs/ParsedZugferdAddressDto.md
+docs/ParsedZugferdContactDto.md
+docs/ParsedZugferdInvoiceDto.md
+docs/ParsedZugferdLineItemDto.md
+docs/ParsedZugferdPartyDto.md
+docs/ParsedZugferdPaymentDto.md
+docs/ParsedZugferdPeriodDto.md
 docs/PostalAddressDto.md
 docs/UsageDto.md
 docs/UsageItemDto.md
@@ -53,6 +60,13 @@ src/models/InvoicesControllerGenerateXRechnung503Response.ts
 src/models/InvoicesControllerGenerateZugferd503Response.ts
 src/models/InvoicesControllerParseInvoice503Response.ts
 src/models/InvoicesControllerValidateInvoice400Response.ts
+src/models/ParsedZugferdAddressDto.ts
+src/models/ParsedZugferdContactDto.ts
+src/models/ParsedZugferdInvoiceDto.ts
+src/models/ParsedZugferdLineItemDto.ts
+src/models/ParsedZugferdPartyDto.ts
+src/models/ParsedZugferdPaymentDto.ts
+src/models/ParsedZugferdPeriodDto.ts
 src/models/PostalAddressDto.ts
 src/models/UsageDto.ts
 src/models/UsageItemDto.ts
