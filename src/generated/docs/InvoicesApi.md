@@ -7,6 +7,7 @@ All URIs are relative to *https://euinvoiceapi.com*
 | [**invoicesControllerGenerateXRechnung**](InvoicesApi.md#invoicescontrollergeneratexrechnung) | **POST** /v1/markets/de/invoices/generate/xrechnung | Generate and validate an XRechnung invoice |
 | [**invoicesControllerGenerateZugferd**](InvoicesApi.md#invoicescontrollergeneratezugferd) | **POST** /v1/markets/de/invoices/generate/zugferd | Generate a ZUGFeRD PDF/A-3b invoice |
 | [**invoicesControllerParseInvoice**](InvoicesApi.md#invoicescontrollerparseinvoice) | **POST** /v1/markets/de/invoices/parse | Parse an XRechnung XML or ZUGFeRD PDF invoice |
+| [**invoicesControllerParseZugferdInvoice**](InvoicesApi.md#invoicescontrollerparsezugferdinvoice) | **POST** /v1/markets/de/invoices/parse/zugferd | Parse incoming ZUGFeRD EN 16931 invoice XML or PDF |
 | [**invoicesControllerValidateInvoice**](InvoicesApi.md#invoicescontrollervalidateinvoice) | **POST** /v1/markets/de/invoices/validate | Validate XRechnung XML or a PDF containing embedded invoice XML |
 
 
@@ -235,6 +236,83 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Parsed invoice mapped to the canonical invoice data shape. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **400** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **401** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+| **402** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **409** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+| **500** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+| **503** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## invoicesControllerParseZugferdInvoice
+
+> ParsedZugferdInvoiceDto invoicesControllerParseZugferdInvoice(body)
+
+Parse incoming ZUGFeRD EN 16931 invoice XML or PDF
+
+Maps supported fields from EN 16931 CII invoice or credit-note XML (types 380 and 381), including XML embedded in PDF. Optional fields such as the buyer reference, electronic addresses, contact and payment details are omitted when absent. Line quantities, prices, net amounts and VAT are read from the XML, not recalculated. Document totals, payment card or mandate details, and supporting attachments are not mapped. Parsing does not validate the XML rules, PDF/A, or visible PDF content.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  InvoicesApi,
+} from '@euinvoiceapi/client';
+import type { InvoicesControllerParseZugferdInvoiceRequest } from '@euinvoiceapi/client';
+
+async function example() {
+  console.log("🚀 Testing @euinvoiceapi/client SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new InvoicesApi(config);
+
+  const body = {
+    // string | Raw EN 16931 CII XML or a PDF containing exactly one embedded invoice XML.
+    body: body_example,
+  } satisfies InvoicesControllerParseZugferdInvoiceRequest;
+
+  try {
+    const data = await api.invoicesControllerParseZugferdInvoice(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **body** | `string` | Raw EN 16931 CII XML or a PDF containing exactly one embedded invoice XML. | |
+
+### Return type
+
+[**ParsedZugferdInvoiceDto**](ParsedZugferdInvoiceDto.md)
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/xml`, `text/xml`, `application/pdf`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Mapped invoice data. Absent optional values are omitted from the JSON. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
 | **400** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
 | **401** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
 | **402** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
