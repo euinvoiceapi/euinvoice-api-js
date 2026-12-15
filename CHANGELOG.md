@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Add a generated operation and input model for generating ZUGFeRD EN 16931 PDF invoices with a selectable validation ruleset.
+- Update the public API snapshot to OpenAPI 1.4.0.
+
 ## 0.3.0
 
 - Add a generated operation and response models for parsing ZUGFeRD EN 16931 invoices.
