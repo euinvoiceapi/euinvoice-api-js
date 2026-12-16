@@ -33,6 +33,7 @@ docs/ParsedZugferdPartyDto.md
 docs/ParsedZugferdPaymentDto.md
 docs/ParsedZugferdPeriodDto.md
 docs/PostalAddressDto.md
+docs/ReceivedAdvanceDto.md
 docs/UsageDto.md
 docs/UsageItemDto.md
 package.json
@@ -70,6 +71,7 @@ src/models/ParsedZugferdPartyDto.ts
 src/models/ParsedZugferdPaymentDto.ts
 src/models/ParsedZugferdPeriodDto.ts
 src/models/PostalAddressDto.ts
+src/models/ReceivedAdvanceDto.ts
 src/models/UsageDto.ts
 src/models/UsageItemDto.ts
 src/models/index.ts
