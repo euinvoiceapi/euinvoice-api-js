@@ -6,6 +6,7 @@ All URIs are relative to *https://euinvoiceapi.com*
 |------------- | ------------- | -------------|
 | [**invoicesControllerGenerateXRechnung**](InvoicesApi.md#invoicescontrollergeneratexrechnung) | **POST** /v1/markets/de/invoices/generate/xrechnung | Generate and validate an XRechnung invoice |
 | [**invoicesControllerGenerateZugferd**](InvoicesApi.md#invoicescontrollergeneratezugferd) | **POST** /v1/markets/de/invoices/generate/zugferd | Generate a ZUGFeRD PDF/A-3b invoice |
+| [**invoicesControllerGenerateZugferdAdvanceEn16931**](InvoicesApi.md#invoicescontrollergeneratezugferdadvanceen16931) | **POST** /v1/markets/de/invoices/generate/zugferd/en16931/advance | Generate a German B2B ZUGFeRD EN 16931 advance invoice |
 | [**invoicesControllerGenerateZugferdEn16931**](InvoicesApi.md#invoicescontrollergeneratezugferden16931) | **POST** /v1/markets/de/invoices/generate/zugferd/en16931 | Generate a ZUGFeRD EN 16931 PDF/A-3b invoice |
 | [**invoicesControllerParseInvoice**](InvoicesApi.md#invoicescontrollerparseinvoice) | **POST** /v1/markets/de/invoices/parse | Parse an XRechnung XML or ZUGFeRD PDF invoice |
 | [**invoicesControllerParseZugferdInvoice**](InvoicesApi.md#invoicescontrollerparsezugferdinvoice) | **POST** /v1/markets/de/invoices/parse/zugferd | Parse incoming ZUGFeRD EN 16931 invoice XML or PDF |
@@ -160,6 +161,86 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | PDF/A-3b with the validated XRechnung XML embedded as xrechnung.xml. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **400** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **401** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+| **402** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
+| **409** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+| **500** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+| **503** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## invoicesControllerGenerateZugferdAdvanceEn16931
+
+> Blob invoicesControllerGenerateZugferdAdvanceEn16931(inputZugferdAdvanceInvoiceDto, ruleset)
+
+Generate a German B2B ZUGFeRD EN 16931 advance invoice
+
+Requests one advance before supply in a domestic German B2B transaction. Generates type 386 in EUR and calculates VAT from the supplied net amount and VAT rate. No receipt of payment is recorded. The selected ZUGFeRD rules validate the CII before rendering the PDF.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  InvoicesApi,
+} from '@euinvoiceapi/client';
+import type { InvoicesControllerGenerateZugferdAdvanceEn16931Request } from '@euinvoiceapi/client';
+
+async function example() {
+  console.log("🚀 Testing @euinvoiceapi/client SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKeyAuth
+    apiKey: "YOUR API KEY",
+  });
+  const api = new InvoicesApi(config);
+
+  const body = {
+    // InputZugferdAdvanceInvoiceDto | Data for one advance under a positive VAT rate, with a payment due date before expected supply.
+    inputZugferdAdvanceInvoiceDto: {"invoiceNumber":"ADVANCE-DEMO-001","issueDate":"2026-12-01","seller":{"name":"Example Seller GmbH","vatId":"DE123456789","electronicAddress":{"value":"seller@example.com","schemeId":"EM"},"address":{"streetName":"Hauptstrasse 1","city":"Berlin","postalCode":"10115","countryCode":"DE"}},"buyer":{"name":"Example Buyer GmbH","electronicAddress":{"value":"ap@example.com","schemeId":"EM"},"address":{"streetName":"Nebenstrasse 2","city":"Munich","postalCode":"80331","countryCode":"DE"}},"sellerContact":{"name":"Accounts Receivable","telephone":"+49 30 12345678","electronicMail":"billing@example.com"},"payment":{"meansCode":"58","payeeAccountIdentifier":"DE89370400440532013000"},"description":"Anzahlung IT-Beratung","netAmount":"200.00","vatRate":"19","dueDate":"2026-12-10","expectedServiceDate":"2026-12-14"},
+    // 'zugferd-2.5.2' | 'zugferd-2.6' | Rules used to validate the generated XML. Defaults to zugferd-2.5.2. The ruleset does not change the EN 16931 profile identifier. (optional)
+    ruleset: ruleset_example,
+  } satisfies InvoicesControllerGenerateZugferdAdvanceEn16931Request;
+
+  try {
+    const data = await api.invoicesControllerGenerateZugferdAdvanceEn16931(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **inputZugferdAdvanceInvoiceDto** | [InputZugferdAdvanceInvoiceDto](InputZugferdAdvanceInvoiceDto.md) | Data for one advance under a positive VAT rate, with a payment due date before expected supply. | |
+| **ruleset** | `zugferd-2.5.2`, `zugferd-2.6` | Rules used to validate the generated XML. Defaults to zugferd-2.5.2. The ruleset does not change the EN 16931 profile identifier. | [Optional] [Defaults to `undefined`] [Enum: zugferd-2.5.2, zugferd-2.6] |
+
+### Return type
+
+**Blob**
+
+### Authorization
+
+[ApiKeyAuth](../README.md#ApiKeyAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/pdf`, `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | PDF/A-3b with the validated EN 16931 CII embedded as factur-x.xml. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
 | **400** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
 | **401** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
 | **402** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  * X-Credits-Cost - Credits charged for this operation. This header may be absent when the request is rejected before credit accounting. <br>  * X-Credits-Remaining - Credit balance after the operation is charged. <br>  |
@@ -333,7 +414,7 @@ example().catch(console.error);
 
 Parse incoming ZUGFeRD EN 16931 invoice XML or PDF
 
-Maps supported fields from EN 16931 CII invoice or credit-note XML (types 380 and 381), including XML embedded in PDF. Optional fields such as the buyer reference, electronic addresses, contact and payment details are omitted when absent. Line quantities, prices, net amounts and VAT are read from the XML, not recalculated. Document totals, payment card or mandate details, and supporting attachments are not mapped. Parsing does not validate the XML rules, PDF/A, or visible PDF content.
+Maps supported fields from EN 16931 CII invoice, credit note or advance invoice XML (types 380, 381 and 386), including XML embedded in PDF. Optional fields are omitted when absent. For an advance invoice it reads declared gross, payable amount and payment due date. When a paid amount is present it reads the settlement amounts from XML. Notes are returned as text, not interpreted as payment records. Parsing does not validate the XML rules, PDF/A, or visible PDF content.
 
 ### Example
 

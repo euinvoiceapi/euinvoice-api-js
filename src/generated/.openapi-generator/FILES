@@ -4,6 +4,7 @@ README.md
 docs/AccountApi.md
 docs/CreditsDto.md
 docs/InputInvoiceDto.md
+docs/InputZugferdAdvanceInvoiceDto.md
 docs/InputZugferdInvoiceDto.md
 docs/InvoiceAllowanceChargeDto.md
 docs/InvoiceContactDto.md
@@ -43,6 +44,7 @@ src/apis/index.ts
 src/index.ts
 src/models/CreditsDto.ts
 src/models/InputInvoiceDto.ts
+src/models/InputZugferdAdvanceInvoiceDto.ts
 src/models/InputZugferdInvoiceDto.ts
 src/models/InvoiceAllowanceChargeDto.ts
 src/models/InvoiceContactDto.ts

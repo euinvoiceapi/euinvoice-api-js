@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `invoiceTypeCode` | string
+`dueDate` | string
 `invoiceNumber` | string
 `issueDate` | string
 `precedingInvoiceReference` | string
@@ -37,6 +38,7 @@ import type { ParsedZugferdInvoiceDto } from '@euinvoiceapi/client'
 // TODO: Update the object below with actual values
 const example = {
   "invoiceTypeCode": null,
+  "dueDate": null,
   "invoiceNumber": null,
   "issueDate": null,
   "precedingInvoiceReference": null,
