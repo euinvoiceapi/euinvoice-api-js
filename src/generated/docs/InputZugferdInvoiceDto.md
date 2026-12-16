@@ -25,6 +25,7 @@ Name | Type
 `items` | [Array&lt;InvoiceLineItemDto&gt;](InvoiceLineItemDto.md)
 `buyerReference` | string
 `receivedAdvance` | [ReceivedAdvanceDto](ReceivedAdvanceDto.md)
+`receivedAdvances` | [Array&lt;ReceivedAdvanceDto&gt;](ReceivedAdvanceDto.md)
 
 ## Example
 
@@ -52,6 +53,7 @@ const example = {
   "items": null,
   "buyerReference": null,
   "receivedAdvance": null,
+  "receivedAdvances": null,
 } satisfies InputZugferdInvoiceDto
 
 console.log(example)
