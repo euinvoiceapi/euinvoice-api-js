@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Add a generated operation and input model for German B2B ZUGFeRD EN 16931 advance invoices.
+- Add advance invoice type and payment due date to parsed ZUGFeRD invoice models.
+- Update the public API snapshot to OpenAPI 1.6.0.
+
 ## 0.5.0
 
 - Add received advance input for supported German B2B ZUGFeRD final invoices.
