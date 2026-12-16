@@ -11,6 +11,7 @@ Name | Type
 `invoiceNumber` | string
 `issueDate` | string
 `precedingInvoiceReference` | string
+`precedingInvoiceReferences` | Array&lt;string&gt;
 `prepaidAmount` | string
 `grossAmount` | string
 `payableAmount` | string
@@ -42,6 +43,7 @@ const example = {
   "invoiceNumber": null,
   "issueDate": null,
   "precedingInvoiceReference": null,
+  "precedingInvoiceReferences": null,
   "prepaidAmount": null,
   "grossAmount": null,
   "payableAmount": null,
