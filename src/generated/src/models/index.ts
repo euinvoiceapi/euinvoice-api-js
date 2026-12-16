@@ -30,5 +30,6 @@ export * from './ParsedZugferdPartyDto.js';
 export * from './ParsedZugferdPaymentDto.js';
 export * from './ParsedZugferdPeriodDto.js';
 export * from './PostalAddressDto.js';
+export * from './ReceivedAdvanceDto.js';
 export * from './UsageDto.js';
 export * from './UsageItemDto.js';

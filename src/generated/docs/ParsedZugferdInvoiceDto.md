@@ -10,6 +10,10 @@ Name | Type
 `invoiceNumber` | string
 `issueDate` | string
 `precedingInvoiceReference` | string
+`prepaidAmount` | string
+`grossAmount` | string
+`payableAmount` | string
+`invoiceNotes` | Array&lt;string&gt;
 `seller` | [ParsedZugferdPartyDto](ParsedZugferdPartyDto.md)
 `buyer` | [ParsedZugferdPartyDto](ParsedZugferdPartyDto.md)
 `buyerReference` | string
@@ -36,6 +40,10 @@ const example = {
   "invoiceNumber": null,
   "issueDate": null,
   "precedingInvoiceReference": null,
+  "prepaidAmount": null,
+  "grossAmount": null,
+  "payableAmount": null,
+  "invoiceNotes": null,
   "seller": null,
   "buyer": null,
   "buyerReference": null,

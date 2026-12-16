@@ -2248,6 +2248,64 @@
                       }
                     ]
                   }
+                },
+                "finalAfterAdvance": {
+                  "summary": "German B2B final invoice after one invoiced and received advance",
+                  "value": {
+                    "invoiceTypeCode": "380",
+                    "invoiceNumber": "FINAL-DEMO-001",
+                    "issueDate": "2026-12-15",
+                    "seller": {
+                      "name": "Example Seller GmbH",
+                      "vatId": "DE123456789",
+                      "electronicAddress": { "value": "seller@example.com", "schemeId": "EM" },
+                      "address": {
+                        "streetName": "Hauptstrasse 1",
+                        "city": "Berlin",
+                        "postalCode": "10115",
+                        "countryCode": "DE"
+                      }
+                    },
+                    "buyer": {
+                      "name": "Example Buyer GmbH",
+                      "electronicAddress": { "value": "ap@example.com", "schemeId": "EM" },
+                      "address": {
+                        "streetName": "Nebenstrasse 2",
+                        "city": "Munich",
+                        "postalCode": "80331",
+                        "countryCode": "DE"
+                      }
+                    },
+                    "actualDeliveryDate": "2026-12-15",
+                    "sellerContact": {
+                      "name": "Accounts Receivable",
+                      "telephone": "+49 30 12345678",
+                      "electronicMail": "billing@example.com"
+                    },
+                    "payment": {
+                      "meansCode": "58",
+                      "payeeAccountIdentifier": "DE89370400440532013000"
+                    },
+                    "currency": "EUR",
+                    "items": [
+                      {
+                        "description": "Monthly software subscription",
+                        "quantity": "1",
+                        "unitCode": "HUR",
+                        "unitPrice": "1000.00",
+                        "vatCategory": "S",
+                        "vatRate": "19"
+                      }
+                    ],
+                    "receivedAdvance": {
+                      "invoiceReference": "ADVANCE-DEMO-001",
+                      "invoiceDate": "2026-12-01",
+                      "receivedDate": "2026-12-03",
+                      "netAmount": "200.00",
+                      "vatAmount": "38.00",
+                      "vatRate": "19"
+                    }
+                  }
                 }
               }
             }
@@ -3979,7 +4037,7 @@
   "info": {
     "title": "EU Invoice API",
     "description": "Generate, validate, and parse German XRechnung and ZUGFeRD invoices. Authenticate integration API requests with the X-API-Key header. Invoice data is processed in memory and is not included in usage history.",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "contact": {}
   },
   "tags": [],
@@ -4605,6 +4663,23 @@
             "type": "string",
             "description": "Preceding invoice reference (BT-25), when present."
           },
+          "prepaidAmount": {
+            "type": "string",
+            "description": "Declared paid amount (BT-113), when present, as a decimal string."
+          },
+          "grossAmount": {
+            "type": "string",
+            "description": "Declared gross total (BT-112), when a paid amount is present."
+          },
+          "payableAmount": {
+            "type": "string",
+            "description": "Declared payable amount (BT-115), when a paid amount is present."
+          },
+          "invoiceNotes": {
+            "description": "Invoice notes (BT-22) as source text, without interpreting them as payment records.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "seller": {
             "description": "Seller information.",
             "allOf": [{ "$ref": "#/components/schemas/ParsedZugferdPartyDto" }]
@@ -4671,6 +4746,52 @@
           "buyer",
           "currency",
           "items"
+        ]
+      },
+      "ReceivedAdvanceDto": {
+        "type": "object",
+        "properties": {
+          "invoiceReference": {
+            "type": "string",
+            "description": "Identifier of the previously issued advance invoice.",
+            "maxLength": 256,
+            "pattern": "^(?![\\s\\S]*[\\u0000-\\u001F\\uFFFE\\uFFFF])\\S(?:.*\\S)?$"
+          },
+          "invoiceDate": {
+            "type": "string",
+            "description": "Issue date of the advance invoice.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "format": "date"
+          },
+          "receivedDate": {
+            "type": "string",
+            "description": "Date the payment was received.",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "format": "date"
+          },
+          "netAmount": {
+            "type": "string",
+            "description": "Net advance received, as a decimal string in EUR.",
+            "pattern": "^(?:0|[1-9]\\d{0,12})(?:\\.\\d{1,2})?$"
+          },
+          "vatAmount": {
+            "type": "string",
+            "description": "VAT on the advance, as a decimal string in EUR.",
+            "pattern": "^(?:0|[1-9]\\d{0,12})(?:\\.\\d{1,2})?$"
+          },
+          "vatRate": {
+            "type": "string",
+            "description": "VAT percentage on the advance, as a decimal string.",
+            "pattern": "^(?:100(?:\\.0{1,2})?|(?:0|[1-9]\\d?)(?:\\.\\d{1,2})?)$"
+          }
+        },
+        "required": [
+          "invoiceReference",
+          "invoiceDate",
+          "receivedDate",
+          "netAmount",
+          "vatAmount",
+          "vatRate"
         ]
       },
       "InputZugferdInvoiceDto": {
@@ -4776,6 +4897,10 @@
             "description": "Optional buyer reference (BT-10). Include it if your recipient requires one.",
             "minLength": 1,
             "maxLength": 256
+          },
+          "receivedAdvance": {
+            "description": "One previously invoiced and received advance on a domestic German B2B final invoice in EUR at one standard VAT rate.",
+            "allOf": [{ "$ref": "#/components/schemas/ReceivedAdvanceDto" }]
           }
         },
         "required": [
