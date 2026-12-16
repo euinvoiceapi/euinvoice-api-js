@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Add support for multiple received advances on eligible ZUGFeRD final invoices.
+- Add preceding invoice references to parsed ZUGFeRD invoice models.
+- Update the public API snapshot to OpenAPI 1.7.0.
+
 ## 0.6.0
 
 - Add a generated operation and input model for German B2B ZUGFeRD EN 16931 advance invoices.
