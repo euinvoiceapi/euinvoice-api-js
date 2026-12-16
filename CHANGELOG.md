@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Add received advance input for supported German B2B ZUGFeRD final invoices.
+- Add paid, gross, and payable amounts and invoice notes to parsed ZUGFeRD invoices.
+- Update the public API snapshot to OpenAPI 1.5.0.
+
 ## 0.4.0
 
 - Add a generated operation and input model for generating ZUGFeRD EN 16931 PDF invoices with a selectable validation ruleset.
