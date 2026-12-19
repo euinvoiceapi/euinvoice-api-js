@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- Add support for generating and parsing ZUGFeRD EN 16931 replacement corrections (type `384`).
+- Update the public API snapshot to OpenAPI 1.8.0.
+
 ## 0.7.0
 
 - Add support for multiple received advances on eligible ZUGFeRD final invoices.
