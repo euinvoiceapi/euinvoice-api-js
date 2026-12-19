@@ -2182,7 +2182,7 @@
     },
     "/v1/markets/de/invoices/generate/zugferd/en16931": {
       "post": {
-        "description": "Generates EN 16931 CII, validates it against the selected ZUGFeRD rules, and embeds it in a PDF/A-3b document. The buyer reference (BT-10) may be omitted. Other invoice input requirements are unchanged. Rule errors return HTTP 400 with code INVOICE_VALIDATION_FAILED.",
+        "description": "Generates EN 16931 CII, validates it against the selected ZUGFeRD rules, and embeds it in a PDF/A-3b document. The buyer reference (BT-10) may be omitted. To replace one domestic German B2B invoice, select invoice type 384 and supply the distinct original invoice number as precedingInvoiceReference (BT-25). Submit the full corrected amounts, not a difference, and omit received advances. The API does not look up the original. Rule errors return HTTP 400 with code INVOICE_VALIDATION_FAILED.",
         "operationId": "InvoicesController_generateZugferdEn16931",
         "parameters": [
           {
@@ -2370,6 +2370,57 @@
                         "receivedDate": "2026-12-07",
                         "netAmount": "100.00",
                         "vatAmount": "19.00",
+                        "vatRate": "19"
+                      }
+                    ]
+                  }
+                },
+                "replacementCorrection": {
+                  "summary": "German B2B replacement correction referencing one original invoice",
+                  "value": {
+                    "invoiceTypeCode": "384",
+                    "invoiceNumber": "CORRECTION-DEMO-001",
+                    "issueDate": "2026-12-15",
+                    "precedingInvoiceReference": "ORIGINAL-DEMO-001",
+                    "seller": {
+                      "name": "Example Seller GmbH",
+                      "vatId": "DE123456789",
+                      "electronicAddress": { "value": "seller@example.com", "schemeId": "EM" },
+                      "address": {
+                        "streetName": "Hauptstrasse 1",
+                        "city": "Berlin",
+                        "postalCode": "10115",
+                        "countryCode": "DE"
+                      }
+                    },
+                    "buyer": {
+                      "name": "Example Buyer GmbH",
+                      "electronicAddress": { "value": "ap@example.com", "schemeId": "EM" },
+                      "address": {
+                        "streetName": "Nebenstrasse 2",
+                        "city": "Munich",
+                        "postalCode": "80331",
+                        "countryCode": "DE"
+                      }
+                    },
+                    "actualDeliveryDate": "2026-12-15",
+                    "sellerContact": {
+                      "name": "Accounts Receivable",
+                      "telephone": "+49 30 12345678",
+                      "electronicMail": "billing@example.com"
+                    },
+                    "payment": {
+                      "meansCode": "58",
+                      "payeeAccountIdentifier": "DE89370400440532013000"
+                    },
+                    "currency": "EUR",
+                    "items": [
+                      {
+                        "description": "Monthly software subscription",
+                        "quantity": "1",
+                        "unitCode": "HUR",
+                        "unitPrice": "1000.00",
+                        "vatCategory": "S",
                         "vatRate": "19"
                       }
                     ]
@@ -3810,7 +3861,7 @@
     },
     "/v1/markets/de/invoices/parse/zugferd": {
       "post": {
-        "description": "Maps supported fields from EN 16931 CII invoice, credit note or advance invoice XML (types 380, 381 and 386), including XML embedded in PDF. Optional fields are omitted when absent. For an advance invoice it reads declared gross, payable amount and payment due date. When a paid amount is present it reads the settlement amounts from XML. Notes are returned as text, not interpreted as payment records. Parsing does not validate the XML rules, PDF/A, or visible PDF content.",
+        "description": "Maps supported fields from EN 16931 CII invoice, credit note, corrected invoice or advance invoice XML (types 380, 381, 384 and 386), including XML embedded in PDF. The original invoice reference (BT-25) is returned when present. Optional fields are omitted when absent. For an advance invoice it reads declared gross, payable amount and payment due date. When a paid amount is present it reads the settlement amounts from XML. Notes are returned as text, not interpreted as payment records. Parsing does not validate the XML rules, PDF/A, or visible PDF content.",
         "operationId": "InvoicesController_parseZugferdInvoice",
         "parameters": [],
         "requestBody": {
@@ -4618,7 +4669,7 @@
   "info": {
     "title": "EU Invoice API",
     "description": "Generate, validate, and parse German XRechnung and ZUGFeRD invoices. Authenticate integration API requests with the X-API-Key header. Invoice data is processed in memory and is not included in usage history.",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "contact": {}
   },
   "tags": [],
@@ -5239,8 +5290,8 @@
         "properties": {
           "invoiceTypeCode": {
             "type": "string",
-            "description": "Invoice, credit note, or advance invoice type code (BT-3).",
-            "enum": ["380", "381", "386"]
+            "description": "Invoice, credit note, corrected invoice, or advance invoice type code (BT-3).",
+            "enum": ["380", "381", "384", "386"]
           },
           "dueDate": {
             "type": "string",
@@ -5411,23 +5462,11 @@
       "InputZugferdInvoiceDto": {
         "type": "object",
         "properties": {
-          "invoiceTypeCode": {
-            "type": "string",
-            "description": "Invoice type code (BT-3); defaults to 380 (invoice). Use 381 for a credit note.",
-            "default": "380",
-            "enum": ["380", "381"]
-          },
           "invoiceNumber": {
             "type": "string",
             "description": "Unique invoice identifier assigned by the seller.",
             "minLength": 1,
             "maxLength": 50
-          },
-          "precedingInvoiceReference": {
-            "type": "string",
-            "description": "Reference to the preceding invoice (BT-25); required when invoiceTypeCode is 381.",
-            "minLength": 1,
-            "maxLength": 256
           },
           "issueDate": {
             "type": "string",
@@ -5505,6 +5544,18 @@
             "maxItems": 100,
             "type": "array",
             "items": { "$ref": "#/components/schemas/InvoiceLineItemDto" }
+          },
+          "invoiceTypeCode": {
+            "type": "string",
+            "description": "Invoice (380, default), credit note (381), or replacement correction (384) for domestic German B2B. A correction cannot settle advances.",
+            "default": "380",
+            "enum": ["380", "381", "384"]
+          },
+          "precedingInvoiceReference": {
+            "type": "string",
+            "description": "Preceding invoice number (BT-25). Required for a credit note or replacement correction; use the original invoice number for a correction.",
+            "minLength": 1,
+            "maxLength": 256
           },
           "buyerReference": {
             "type": "string",
