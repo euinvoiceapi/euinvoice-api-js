@@ -257,7 +257,7 @@ example().catch(console.error);
 
 Generate a ZUGFeRD EN 16931 PDF/A-3b invoice
 
-Generates EN 16931 CII, validates it against the selected ZUGFeRD rules, and embeds it in a PDF/A-3b document. The buyer reference (BT-10) may be omitted. Other invoice input requirements are unchanged. Rule errors return HTTP 400 with code INVOICE_VALIDATION_FAILED.
+Generates EN 16931 CII, validates it against the selected ZUGFeRD rules, and embeds it in a PDF/A-3b document. The buyer reference (BT-10) may be omitted. To replace one domestic German B2B invoice, select invoice type 384 and supply the distinct original invoice number as precedingInvoiceReference (BT-25). Submit the full corrected amounts, not a difference, and omit received advances. The API does not look up the original. Rule errors return HTTP 400 with code INVOICE_VALIDATION_FAILED.
 
 ### Example
 
@@ -414,7 +414,7 @@ example().catch(console.error);
 
 Parse incoming ZUGFeRD EN 16931 invoice XML or PDF
 
-Maps supported fields from EN 16931 CII invoice, credit note or advance invoice XML (types 380, 381 and 386), including XML embedded in PDF. Optional fields are omitted when absent. For an advance invoice it reads declared gross, payable amount and payment due date. When a paid amount is present it reads the settlement amounts from XML. Notes are returned as text, not interpreted as payment records. Parsing does not validate the XML rules, PDF/A, or visible PDF content.
+Maps supported fields from EN 16931 CII invoice, credit note, corrected invoice or advance invoice XML (types 380, 381, 384 and 386), including XML embedded in PDF. The original invoice reference (BT-25) is returned when present. Optional fields are omitted when absent. For an advance invoice it reads declared gross, payable amount and payment due date. When a paid amount is present it reads the settlement amounts from XML. Notes are returned as text, not interpreted as payment records. Parsing does not validate the XML rules, PDF/A, or visible PDF content.
 
 ### Example
 

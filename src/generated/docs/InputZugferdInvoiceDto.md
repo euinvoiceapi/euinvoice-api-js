@@ -6,9 +6,7 @@
 
 Name | Type
 ------------ | -------------
-`invoiceTypeCode` | string
 `invoiceNumber` | string
-`precedingInvoiceReference` | string
 `issueDate` | string
 `seller` | [InvoicePartyDto](InvoicePartyDto.md)
 `buyer` | [InvoicePartyDto](InvoicePartyDto.md)
@@ -23,6 +21,8 @@ Name | Type
 `allowances` | [Array&lt;InvoiceAllowanceChargeDto&gt;](InvoiceAllowanceChargeDto.md)
 `charges` | [Array&lt;InvoiceAllowanceChargeDto&gt;](InvoiceAllowanceChargeDto.md)
 `items` | [Array&lt;InvoiceLineItemDto&gt;](InvoiceLineItemDto.md)
+`invoiceTypeCode` | string
+`precedingInvoiceReference` | string
 `buyerReference` | string
 `receivedAdvance` | [ReceivedAdvanceDto](ReceivedAdvanceDto.md)
 `receivedAdvances` | [Array&lt;ReceivedAdvanceDto&gt;](ReceivedAdvanceDto.md)
@@ -34,9 +34,7 @@ import type { InputZugferdInvoiceDto } from '@euinvoiceapi/client'
 
 // TODO: Update the object below with actual values
 const example = {
-  "invoiceTypeCode": null,
   "invoiceNumber": null,
-  "precedingInvoiceReference": null,
   "issueDate": null,
   "seller": null,
   "buyer": null,
@@ -51,6 +49,8 @@ const example = {
   "allowances": null,
   "charges": null,
   "items": null,
+  "invoiceTypeCode": null,
+  "precedingInvoiceReference": null,
   "buyerReference": null,
   "receivedAdvance": null,
   "receivedAdvances": null,
