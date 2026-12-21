@@ -17,6 +17,7 @@ Name | Type
 `payableAmount` | string
 `invoiceNotes` | Array&lt;string&gt;
 `seller` | [ParsedZugferdPartyDto](ParsedZugferdPartyDto.md)
+`sellerTaxRegistrationId` | string
 `buyer` | [ParsedZugferdPartyDto](ParsedZugferdPartyDto.md)
 `buyerReference` | string
 `purchaseOrderReference` | string
@@ -49,6 +50,7 @@ const example = {
   "payableAmount": null,
   "invoiceNotes": null,
   "seller": null,
+  "sellerTaxRegistrationId": null,
   "buyer": null,
   "buyerReference": null,
   "purchaseOrderReference": null,

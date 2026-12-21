@@ -64,6 +64,7 @@ const client = new EuInvoiceClient({ apiKey });
 const invoice: InputInvoiceDto = {
   invoiceNumber: 'INV-2025-001',
   issueDate: '2025-03-08',
+  sellerTaxRegistrationId: '012/345/67890',
   seller: {
     name: 'Example Seller GmbH',
     vatId: 'DE123456789',
@@ -120,6 +121,12 @@ if (!report.valid) {
 ```
 
 In Node.js, create a `Blob` from file bytes, for example `new Blob([await readFile('invoice.pdf')])`.
+
+The optional `sellerTaxRegistrationId` is the seller's tax registration identifier (BT-32),
+such as a German Steuernummer. Keep it as a string, separate from `seller.vatId` (BT-31).
+Both parsers expose BT-32 when present. For generation, BT-32 cannot replace BT-31:
+the API does not accept BT-29 or BT-30 as alternative inputs for `BR-CO-26`. See the
+[seller identifier guide](https://euinvoiceapi.com/docs#seller-tax-identifiers).
 
 ## Important behavior
 

@@ -6,6 +6,7 @@ const apiKey = 'synthetic-test-api-key';
 const invoice = {
   invoiceNumber: 'SDK-POC-001',
   issueDate: '2026-12-09',
+  sellerTaxRegistrationId: '012/345/67890',
   seller: {
     name: 'Example Seller GmbH',
     vatId: 'DE123456789',
@@ -70,7 +71,10 @@ test('generation sends the API key and invoice JSON and returns XML text', async
   );
   assert.equal(calls[0].init.headers['X-API-Key'], apiKey);
   assert.equal(calls[0].init.headers['Content-Type'], 'application/json');
-  assert.equal(JSON.parse(calls[0].init.body).invoiceNumber, invoice.invoiceNumber);
+  const sentInvoice = JSON.parse(calls[0].init.body);
+  assert.equal(sentInvoice.invoiceNumber, invoice.invoiceNumber);
+  assert.equal(sentInvoice.sellerTaxRegistrationId, invoice.sellerTaxRegistrationId);
+  assert.equal(sentInvoice.seller.vatId, invoice.seller.vatId);
 });
 
 test('ZUGFeRD generation returns the PDF bytes and response filename', async () => {
@@ -144,6 +148,32 @@ test('parsing sends the selected XML media type and returns typed invoice data',
   assert.equal(calls[0].init.headers['Content-Type'], 'text/xml');
   assert.equal(await calls[0].init.body.text(), '<Invoice/>');
   assert.equal(parsed.invoiceNumber, invoice.invoiceNumber);
+  assert.equal(parsed.sellerTaxRegistrationId, invoice.sellerTaxRegistrationId);
+  assert.equal(parsed.seller.vatId, invoice.seller.vatId);
+});
+
+test('ZUGFeRD EN 16931 parsing preserves BT-32 without inventing a VAT ID', async () => {
+  const client = new EuInvoiceClient({
+    apiKey,
+    fetchApi: async () =>
+      Response.json({
+        invoiceTypeCode: '380',
+        invoiceNumber: invoice.invoiceNumber,
+        issueDate: invoice.issueDate,
+        currency: invoice.currency,
+        seller: { name: invoice.seller.name },
+        buyer: { name: invoice.buyer.name },
+        sellerTaxRegistrationId: invoice.sellerTaxRegistrationId,
+        items: [],
+      }),
+  });
+
+  const parsed = await client.invoices.invoicesControllerParseZugferdInvoice({
+    body: new Blob(['<CrossIndustryInvoice/>'], { type: 'application/xml' }),
+  });
+
+  assert.equal(parsed.sellerTaxRegistrationId, invoice.sellerTaxRegistrationId);
+  assert.equal(parsed.seller.vatId, undefined);
 });
 
 test('failed billed requests are surfaced and never automatically retried', async () => {

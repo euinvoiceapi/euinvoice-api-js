@@ -11,6 +11,7 @@ Name | Type
 `precedingInvoiceReference` | string
 `issueDate` | string
 `seller` | [InvoicePartyDto](InvoicePartyDto.md)
+`sellerTaxRegistrationId` | string
 `buyer` | [InvoicePartyDto](InvoicePartyDto.md)
 `buyerReference` | string
 `purchaseOrderReference` | string
@@ -37,6 +38,7 @@ const example = {
   "precedingInvoiceReference": null,
   "issueDate": null,
   "seller": null,
+  "sellerTaxRegistrationId": null,
   "buyer": null,
   "buyerReference": null,
   "purchaseOrderReference": null,
