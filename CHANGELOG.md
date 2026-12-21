@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- Add optional `sellerTaxRegistrationId` (BT-32) to invoice generation and parsing models for XRechnung and ZUGFeRD, separate from `seller.vatId` (BT-31).
+- Update the public API snapshot to OpenAPI 1.9.0.
+
 ## 0.8.0
 
 - Add support for generating and parsing ZUGFeRD EN 16931 replacement corrections (type `384`).
