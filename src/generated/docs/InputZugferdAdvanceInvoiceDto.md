@@ -9,6 +9,7 @@ Name | Type
 `invoiceNumber` | string
 `issueDate` | string
 `seller` | [InvoicePartyDto](InvoicePartyDto.md)
+`sellerTaxRegistrationId` | string
 `buyer` | [InvoicePartyDto](InvoicePartyDto.md)
 `sellerContact` | [InvoiceContactDto](InvoiceContactDto.md)
 `payment` | [InvoicePaymentDto](InvoicePaymentDto.md)
@@ -29,6 +30,7 @@ const example = {
   "invoiceNumber": null,
   "issueDate": null,
   "seller": null,
+  "sellerTaxRegistrationId": null,
   "buyer": null,
   "sellerContact": null,
   "payment": null,
