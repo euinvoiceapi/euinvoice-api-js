@@ -79,6 +79,7 @@
                     "invoiceTypeCode": "380",
                     "invoiceNumber": "INV-2025-ADV-001",
                     "issueDate": "2025-03-08",
+                    "sellerTaxRegistrationId": "012/345/67890",
                     "seller": {
                       "name": "Example Seller GmbH",
                       "vatId": "DE123456789",
@@ -227,6 +228,7 @@
                     "invoiceTypeCode": "380",
                     "invoiceNumber": "INV-2025-AE-001",
                     "issueDate": "2025-03-08",
+                    "sellerTaxRegistrationId": "012/345/67890",
                     "seller": {
                       "name": "Example Seller GmbH",
                       "vatId": "PL1234567890",
@@ -1424,6 +1426,7 @@
                     "invoiceTypeCode": "380",
                     "invoiceNumber": "INV-2025-ADV-001",
                     "issueDate": "2025-03-08",
+                    "sellerTaxRegistrationId": "012/345/67890",
                     "seller": {
                       "name": "Example Seller GmbH",
                       "vatId": "DE123456789",
@@ -1572,6 +1575,7 @@
                     "invoiceTypeCode": "380",
                     "invoiceNumber": "INV-2025-AE-001",
                     "issueDate": "2025-03-08",
+                    "sellerTaxRegistrationId": "012/345/67890",
                     "seller": {
                       "name": "Example Seller GmbH",
                       "vatId": "PL1234567890",
@@ -4669,7 +4673,7 @@
   "info": {
     "title": "EU Invoice API",
     "description": "Generate, validate, and parse German XRechnung and ZUGFeRD invoices. Authenticate integration API requests with the X-API-Key header. Invoice data is processed in memory and is not included in usage history.",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "contact": {}
   },
   "tags": [],
@@ -5067,6 +5071,13 @@
             "description": "The supplier legal entity, its VAT ID when available, and postal address.",
             "allOf": [{ "$ref": "#/components/schemas/InvoicePartyDto" }]
           },
+          "sellerTaxRegistrationId": {
+            "type": "string",
+            "description": "Seller tax registration identifier (BT-32), such as a German Steuernummer. Supply as text in this field, not in seller.vatId (BT-31). For generation, BT-32 alone does not satisfy BR-CO-26; this API does not accept BT-29 or BT-30 as generation inputs.",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "\\S"
+          },
           "buyer": {
             "description": "The customer legal entity, its VAT ID when available, and postal address.",
             "allOf": [{ "$ref": "#/components/schemas/InvoicePartyDto" }]
@@ -5339,6 +5350,10 @@
             "description": "Seller information.",
             "allOf": [{ "$ref": "#/components/schemas/ParsedZugferdPartyDto" }]
           },
+          "sellerTaxRegistrationId": {
+            "type": "string",
+            "description": "Seller tax registration identifier (BT-32), when present."
+          },
           "buyer": {
             "description": "Buyer information.",
             "allOf": [{ "$ref": "#/components/schemas/ParsedZugferdPartyDto" }]
@@ -5478,6 +5493,13 @@
             "description": "The supplier legal entity, its VAT ID when available, and postal address.",
             "allOf": [{ "$ref": "#/components/schemas/InvoicePartyDto" }]
           },
+          "sellerTaxRegistrationId": {
+            "type": "string",
+            "description": "Seller tax registration identifier (BT-32), such as a German Steuernummer. Supply as text in this field, not in seller.vatId (BT-31). For generation, BT-32 alone does not satisfy BR-CO-26; this API does not accept BT-29 or BT-30 as generation inputs.",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "\\S"
+          },
           "buyer": {
             "description": "The customer legal entity, its VAT ID when available, and postal address.",
             "allOf": [{ "$ref": "#/components/schemas/InvoicePartyDto" }]
@@ -5604,6 +5626,13 @@
           "seller": {
             "description": "The supplier legal entity, its VAT ID when available, and postal address.",
             "allOf": [{ "$ref": "#/components/schemas/InvoicePartyDto" }]
+          },
+          "sellerTaxRegistrationId": {
+            "type": "string",
+            "description": "Seller tax registration identifier (BT-32), such as a German Steuernummer. Supply as text in this field, not in seller.vatId (BT-31). For generation, BT-32 alone does not satisfy BR-CO-26; this API does not accept BT-29 or BT-30 as generation inputs.",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "\\S"
           },
           "buyer": {
             "description": "The customer legal entity, its VAT ID when available, and postal address.",
