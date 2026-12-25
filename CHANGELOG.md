@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add Factur-X generation, validation, and parsing under `client.markets.fr.invoices` using the public OpenAPI 1.10.0 contract.
+- Preserve the existing German client API and expose it under `client.markets.de.invoices` as well.
+
 ## 0.9.0
 
 - Add optional `sellerTaxRegistrationId` (BT-32) to invoice generation and parsing models for XRechnung and ZUGFeRD, separate from `seller.vatId` (BT-31).

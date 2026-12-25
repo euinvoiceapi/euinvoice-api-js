@@ -12,10 +12,21 @@ if (typeof version !== 'string' || !version) {
   throw new Error('package.json must define the SDK version');
 }
 
-for (const path of [
-  '/v1/markets/de/invoices/validate',
-  '/v1/markets/de/invoices/parse',
-]) {
+// The published country tag changed, but InvoicesApi is part of the SDK's public API.
+const legacyGermanTag = (tag) => tag === 'Germany (DE)' ? 'Invoices' : tag;
+if (spec.tags) {
+  spec.tags = spec.tags.map((tag) => ({ ...tag, name: legacyGermanTag(tag.name) }));
+}
+for (const [path, { post }] of Object.entries(spec.paths)) {
+  if (path.startsWith('/v1/markets/de/invoices/') && post?.tags) {
+    post.tags = post.tags.map(legacyGermanTag);
+  }
+}
+
+for (const path of ['de', 'fr'].flatMap((market) => [
+  `/v1/markets/${market}/invoices/validate`,
+  `/v1/markets/${market}/invoices/parse`,
+])) {
   const requestBody = spec.paths[path]?.post?.requestBody;
   const content = requestBody?.content;
   if (!content || Object.keys(content).length === 0) {

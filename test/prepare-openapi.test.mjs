@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const paths = ['/v1/markets/de/invoices/validate', '/v1/markets/de/invoices/parse'];
+const paths = ['de', 'fr'].flatMap((market) => [
+  `/v1/markets/${market}/invoices/validate`,
+  `/v1/markets/${market}/invoices/parse`,
+]);
 
 test('preparation normalizes XML strings and binary PDF bodies for the generator', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'euinvoice-prepare-'));
@@ -14,8 +17,10 @@ test('preparation normalizes XML strings and binary PDF bodies for the generator
   await copyFile(new URL('../scripts/prepare-openapi.mjs', import.meta.url), join(root, 'scripts/prepare-openapi.mjs'));
 
   const spec = {
+    tags: [{ name: 'Germany (DE)' }, { name: 'France (FR)' }],
     paths: Object.fromEntries(paths.map((path) => [path, {
       post: {
+        tags: [path.includes('/de/') ? 'Germany (DE)' : 'France (FR)'],
         requestBody: {
           content: {
             'application/xml': { schema: { type: 'string' } },
@@ -33,7 +38,9 @@ test('preparation normalizes XML strings and binary PDF bodies for the generator
   ]);
   execFileSync(process.execPath, [join(root, 'scripts/prepare-openapi.mjs')]);
   const prepared = JSON.parse(await readFile(join(root, '.tmp/openapi-for-generator.json'), 'utf8'));
+  assert.deepEqual(prepared.tags, [{ name: 'Invoices' }, { name: 'France (FR)' }]);
   for (const path of paths) {
+    assert.deepEqual(prepared.paths[path].post.tags, [path.includes('/de/') ? 'Invoices' : 'France (FR)']);
     for (const mediaType of Object.values(prepared.paths[path].post.requestBody.content)) {
       assert.deepEqual(mediaType.schema, { type: 'string', format: 'binary' });
     }

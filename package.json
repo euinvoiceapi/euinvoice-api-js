@@ -4,7 +4,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "TypeScript/JavaScript client for the EU Invoice API (EN 16931, XRechnung, ZUGFeRD)",
+  "description": "TypeScript/JavaScript client for the EU Invoice API (XRechnung, ZUGFeRD, Factur-X)",
   "license": "MIT",
   "author": "MZ Art-Dev Mateusz Zastawny",
   "repository": {
@@ -21,6 +21,7 @@
     "en16931",
     "xrechnung",
     "zugferd",
+    "factur-x",
     "typescript",
     "javascript",
     "sdk",
