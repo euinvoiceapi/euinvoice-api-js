@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.0
+
 - Add Factur-X generation, validation, and parsing under `client.markets.fr.invoices` using the public OpenAPI 1.10.0 contract.
 - Preserve the existing German client API and expose it under `client.markets.de.invoices` as well.
 
