@@ -164,6 +164,10 @@ Install the published SDK from npm:
 npm install @euinvoiceapi/client
 ```
 
+## Maintainer
+
+Maintained by [Mateusz Zastawny (`@mzartdev`)](https://github.com/mzartdev).
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
