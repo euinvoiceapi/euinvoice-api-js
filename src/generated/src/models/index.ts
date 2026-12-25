@@ -1,6 +1,19 @@
 /* tslint:disable */
 /* eslint-disable */
 export * from './CreditsDto.js';
+export * from './FacturXAddressDto.js';
+export * from './FacturXInputDto.js';
+export * from './FacturXInvoicesControllerGenerateXml400Response.js';
+export * from './FacturXInvoicesControllerGenerateXml503Response.js';
+export * from './FacturXInvoicesControllerValidateInvoice400Response.js';
+export * from './FacturXIssueDto.js';
+export * from './FacturXLineDto.js';
+export * from './FacturXParsedDto.js';
+export * from './FacturXParsedLineDto.js';
+export * from './FacturXParsedPartyDto.js';
+export * from './FacturXPartyDto.js';
+export * from './FacturXPaymentDto.js';
+export * from './FacturXReportDto.js';
 export * from './InputInvoiceDto.js';
 export * from './InputZugferdAdvanceInvoiceDto.js';
 export * from './InputZugferdInvoiceDto.js';

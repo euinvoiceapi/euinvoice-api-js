@@ -49,6 +49,10 @@ assert.ok(client.invoices instanceof InvoicesApi);
     `import {
   EuInvoiceClient,
       InvoiceLineItemDtoVatCategoryEnum,
+  type FacturXInputDto,
+  type FacturXParsedDto,
+  type FacturXReportDto,
+  type HttpFile,
   type InputInvoiceDto,
   type InvoiceValidationReportDto,
 } from '@euinvoiceapi/client';
@@ -101,6 +105,22 @@ const validation: Promise<InvoiceValidationReportDto> = client.validateInvoice(
 );
 void invoice;
 void validation;
+
+function checkFacturXTypes(frInvoice: FacturXInputDto, document: Blob) {
+  const fr = client.markets.fr.invoices;
+  const xml: Promise<string> = fr.generateXml({ facturXInputDto: frInvoice, profile: 'MINIMUM' });
+  const pdf: Promise<HttpFile> = fr.generatePdf({ facturXInputDto: frInvoice });
+  const report: Promise<FacturXReportDto> = fr.validate(document, 'application/pdf');
+  const parsed: Promise<FacturXParsedDto> = fr.parse(document, 'text/xml');
+  // @ts-expect-error The released XML profile is EN16931, not COMFORT.
+  void fr.generateXml({ facturXInputDto: frInvoice, profile: 'COMFORT' });
+  // @ts-expect-error PDF generation is EN16931-only and has no profile argument.
+  void fr.generatePdf({ facturXInputDto: frInvoice, profile: 'BASIC' });
+  // @ts-expect-error Document endpoints take a Blob, not an invoice JSON object.
+  void fr.parse(frInvoice);
+  return { xml, pdf, report, parsed };
+}
+void checkFacturXTypes;
 `,
   );
 

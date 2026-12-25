@@ -3,6 +3,9 @@
 TypeScript/JavaScript client for the EU Invoice API, published on npm as
 [`@euinvoiceapi/client`](https://www.npmjs.com/package/@euinvoiceapi/client).
 
+Generate, validate, and parse [German XRechnung and ZUGFeRD](#germany-xrechnung-and-zugferd)
+and [French Factur-X](#france-factur-x) invoices.
+
 ## Requirements
 
 - Node.js 20 or later to use the client
@@ -48,6 +51,8 @@ if prompted, and leave the environment name empty. No npm token is needed.
    tag and the package before publishing. Merging alone does not publish anything.
 
 ## Usage
+
+### Germany: XRechnung and ZUGFeRD
 
 ```ts
 import {
@@ -127,6 +132,27 @@ such as a German Steuernummer. Keep it as a string, separate from `seller.vatId`
 Both parsers expose BT-32 when present. For generation, BT-32 cannot replace BT-31:
 the API does not accept BT-29 or BT-30 as alternative inputs for `BR-CO-26`. See the
 [seller identifier guide](https://euinvoiceapi.com/docs#seller-tax-identifiers).
+
+### France: Factur-X
+
+Pass a [`FacturXInputDto` from the public example](https://euinvoiceapi.com/docs#tag/france-fr/POST/v1/markets/fr/invoices/generate/factur-x/xml)
+as `facturXInvoice`. Keep French identifiers as strings (9 digits for SIREN, 14 for
+SIRET, and a `FR` prefix for French VAT IDs).
+
+```ts
+const facturX = client.markets.fr.invoices;
+const xml = await facturX.generateXml({ facturXInputDto: facturXInvoice, profile: 'EN16931' });
+const pdf = await facturX.generatePdf({ facturXInputDto: facturXInvoice });
+const report = await facturX.validate(pdf, 'application/pdf');
+const parsed = await facturX.parse(new Blob([xml]), 'application/xml');
+```
+
+PDF generation produces PDF/A-3 with the EN 16931 CII invoice embedded as `factur-x.xml`.
+XML generation (default `EN16931`), validation, and parsing support `MINIMUM`, `BASIC`,
+and `EN16931`. Only EN 16931 is checked against FNFE-MPE BR-FR-CTC 1.4.0.04;
+MINIMUM and BASIC are not French B2B reform profiles. The report describes technical
+checks, not legal or tax advice, legal compliance, or platform acceptance. PDF/A-3 and
+embedded XML results are separate; parsing does not validate the document.
 
 ## Important behavior
 

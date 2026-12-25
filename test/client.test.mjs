@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { EuInvoiceClient, ResponseError } from '../dist/index.js';
 
@@ -192,4 +193,67 @@ test('failed billed requests are surfaced and never automatically retried', asyn
     (error) => error instanceof ResponseError && error.response.status === 503,
   );
   assert.equal(requestCount, 1);
+});
+
+test('French generation uses the released Factur-X routes, profile and response formats', async () => {
+  const spec = JSON.parse(await readFile(new URL('../openapi/openapi.json', import.meta.url), 'utf8'));
+  const path = '/v1/markets/fr/invoices/generate/factur-x';
+  const invoice = spec.paths[`${path}/xml`].post.requestBody.content['application/json']
+    .examples.domesticB2B.value;
+  const calls = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    fetchApi: async (url, init) => {
+      calls.push({ url: new URL(url), init });
+      return String(url).endsWith('/pdf')
+        ? new Response('%PDF-test', {
+          headers: { 'content-type': 'application/pdf', 'content-disposition': 'attachment; filename="factur-x.pdf"' },
+        })
+        : new Response('<CrossIndustryInvoice/>', { headers: { 'content-type': 'application/xml' } });
+    },
+  });
+  const fr = client.markets.fr.invoices;
+  assert.equal(client.markets.de.invoices, client.invoices);
+  assert.equal(await fr.generateXml({ facturXInputDto: invoice, profile: 'BASIC' }), '<CrossIndustryInvoice/>');
+  await fr.generateXml({ facturXInputDto: invoice });
+  const pdf = await fr.generatePdf({ facturXInputDto: invoice });
+  assert.equal(pdf.name, 'factur-x.pdf');
+  assert.equal(await pdf.text(), '%PDF-test');
+  await assert.rejects(fr.generateXml({ facturXInputDto: invoice, profile: 'COMFORT' }), TypeError);
+  assert.deepEqual(calls.map(({ url }) => url.pathname + url.search), [
+    `${path}/xml?profile=BASIC`, `${path}/xml`, `${path}/pdf`,
+  ]);
+  for (const { init } of calls) {
+    assert.equal(init.method, 'POST');
+    assert.equal(init.headers['X-API-Key'], apiKey);
+    assert.equal(init.headers['Content-Type'], 'application/json');
+    assert.equal(JSON.parse(init.body).seller.siret, invoice.seller.siret);
+  }
+});
+
+test('French validation and parsing preserve raw PDF and XML and return distinct results', async () => {
+  const calls = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    fetchApi: async (url, init) => {
+      calls.push({ path: new URL(url).pathname, init });
+      return String(url).endsWith('/validate')
+        ? Response.json({ valid: false, xmlValid: true, pdfA3Conformant: false, inputFormat: 'pdf', issues: [] })
+        : Response.json({ profile: 'MINIMUM', invoiceNumber: 'FR-DEMO-001', items: [] });
+    },
+  });
+  const fr = client.markets.fr.invoices;
+  const pdf = new Blob([Uint8Array.of(0x25, 0x50, 0x44, 0x46)]);
+  const xml = new Blob(['<CrossIndustryInvoice/>']);
+  const report = await fr.validate(pdf, 'application/pdf');
+  const parsed = await fr.parse(xml, 'text/xml');
+  assert.equal(report.valid, false);
+  assert.equal(report.xmlValid, true);
+  assert.equal(report.pdfA3Conformant, false);
+  assert.equal(parsed.profile, 'MINIMUM');
+  assert.deepEqual(parsed.items, []);
+  assert.deepEqual(calls.map(({ path, init }) => [path, init.headers['Content-Type'], init.body]), [
+    ['/v1/markets/fr/invoices/validate', 'application/pdf', pdf],
+    ['/v1/markets/fr/invoices/parse', 'text/xml', xml],
+  ]);
 });
