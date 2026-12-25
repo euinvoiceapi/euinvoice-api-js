@@ -231,6 +231,37 @@ test('French generation uses the released Factur-X routes, profile and response 
   }
 });
 
+test('French B2C generation sends the buyer email using the published EM scheme', async () => {
+  const spec = JSON.parse(await readFile(new URL('../openapi/openapi.json', import.meta.url), 'utf8'));
+  const path = '/v1/markets/fr/invoices/generate/factur-x/xml';
+  const example = spec.paths[path].post.requestBody.content['application/json'].examples.domesticB2B.value;
+  const buyer = {
+    ...example.buyer,
+    siren: undefined,
+    electronicAddressSchemeId: 'EM',
+    electronicAddress: 'consumer@example.test',
+  };
+  const { pattern } = spec.components.schemas.FacturXPartyDto.properties.electronicAddressSchemeId;
+  assert.match(buyer.electronicAddressSchemeId, new RegExp(pattern));
+  assert.match(example.buyer.electronicAddressSchemeId, new RegExp(pattern));
+
+  const client = new EuInvoiceClient({
+    apiKey,
+    fetchApi: async (_url, init) => {
+      const request = JSON.parse(init.body);
+      assert.equal(request.transactionCode, 'B2C');
+      assert.equal(request.buyer.electronicAddressSchemeId, 'EM');
+      assert.equal(request.buyer.electronicAddress, 'consumer@example.test');
+      assert.equal(request.buyer.siren, undefined);
+      return new Response('<CrossIndustryInvoice/>', { headers: { 'content-type': 'application/xml' } });
+    },
+  });
+  const xml = await client.markets.fr.invoices.generateXml({
+    facturXInputDto: { ...example, transactionCode: 'B2C', buyer },
+  });
+  assert.equal(xml, '<CrossIndustryInvoice/>');
+});
+
 test('French validation and parsing preserve raw PDF and XML and return distinct results', async () => {
   const calls = [];
   const client = new EuInvoiceClient({

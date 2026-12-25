@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sync with public OpenAPI 1.11.0, which accepts `EM` for Factur-X electronic email addresses, including domestic French B2C buyers.
+
 ## 0.10.0
 
 - Add Factur-X generation, validation, and parsing under `client.markets.fr.invoices` using the public OpenAPI 1.10.0 contract.
