@@ -139,6 +139,11 @@ Pass a [`FacturXInputDto` from the public example](https://euinvoiceapi.com/docs
 as `facturXInvoice`. Keep French identifiers as strings (9 digits for SIREN, 14 for
 SIRET, and a `FR` prefix for French VAT IDs).
 
+For a domestic B2C invoice (`transactionCode: 'B2C'`), set the buyer's
+`electronicAddressSchemeId` to `'EM'` and `electronicAddress` to the buyer's email
+address without a scheme prefix. For domestic B2B, use `'0225'` for the buyer's
+routing address, distinct from the legal SIREN identifier scheme (`'0002'`).
+
 ```ts
 const facturX = client.markets.fr.invoices;
 const xml = await facturX.generateXml({ facturXInputDto: facturXInvoice, profile: 'EN16931' });
