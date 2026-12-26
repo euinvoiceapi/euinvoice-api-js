@@ -29,12 +29,16 @@ Respond in the user's language.
 1. Start from the intended release base and avoid mixing release changes with
    unrelated work. If the branch or base is ambiguous, ask before proceeding.
 2. Update the SDK version with `npm version <version> --no-git-tag-version`,
-   then run `npm run generate`. Update `CHANGELOG.md` with the actual changes
-   since the previous release. Include all resulting version and generated-file
-   changes, including `package-lock.json`.
+   then run `npm run generate`. Move the changes being shipped out of `Unreleased`
+   into a non-empty `## <version>` section immediately below it. Leave `Unreleased`
+   empty on the release commit. If correcting a prior release's notes, list the
+   original changes under the version that actually shipped them. Include all resulting
+   version and generated-file changes, including `package-lock.json`.
 3. Run the checks required by the publish workflow: `npm run generate:check`,
-   `npm test`, and `npm run test:consumer`. Report failures and do not claim a
-   release is ready until they pass. Install dependencies only if needed.
+   `npm test`, and `npm run test:consumer -- --release`. The last command verifies
+   that the changelog installed from the npm tarball matches its package version
+   and has no `Unreleased` entries. Report failures and do not claim a release is
+   ready until they pass. Install dependencies only if needed.
 
 ## Hand off PR and publication
 
@@ -48,6 +52,8 @@ Respond in the user's language.
   to inspect the `publish.yml` workflow run. If the exact release commit is
   unknown, instruct the user how to obtain and verify it before creating the
   release; do not assume the latest `main` still has the intended version.
+  Check that the tag and npm version are unused. Write a short `What's changed`
+  list based on the versioned changelog, followed by a compare link to the previous tag.
 - Explain that the release event triggers npm publication, the tag must match
   `package.json`, and npm Trusted Publishing must be configured as described in
   `README.md`. Merging the PR alone does not publish the package.

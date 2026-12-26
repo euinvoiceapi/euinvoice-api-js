@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,6 +25,24 @@ try {
     ['install', '--ignore-scripts', '--no-audit', '--no-fund', packagePath],
     { cwd: consumerDirectory, stdio: 'inherit' },
   );
+
+  if (process.argv.includes('--release')) {
+    const installed = resolve(consumerDirectory, 'node_modules/@euinvoiceapi/client');
+    const { version } = JSON.parse(await readFile(resolve(installed, 'package.json'), 'utf8'));
+    const changelog = await readFile(resolve(installed, 'CHANGELOG.md'), 'utf8');
+    const sections = [...changelog.matchAll(/^## (.+)\r?$/gm)];
+    const [unreleased, latest, previous] = sections;
+    if (unreleased?.[1] !== 'Unreleased' || latest?.[1].split(/\s+/)[0] !== version) {
+      throw new Error(`Packaged CHANGELOG.md must start with Unreleased followed by a ${version} release section.`);
+    }
+    if (changelog.slice(unreleased.index + unreleased[0].length, latest.index).trim()) {
+      throw new Error(`Packaged CHANGELOG.md has Unreleased entries; classify them before publishing ${version}.`);
+    }
+    if (!changelog.slice(latest.index + latest[0].length, previous?.index).trim()) {
+      throw new Error(`Packaged CHANGELOG.md has no release notes for ${version}.`);
+    }
+    console.log(`Packaged changelog matches SDK version ${version}.`);
+  }
 
   await writeFile(
     resolve(consumerDirectory, 'consumer.mjs'),
