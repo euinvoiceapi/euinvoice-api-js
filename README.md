@@ -3,8 +3,9 @@
 TypeScript/JavaScript client for the EU Invoice API, published on npm as
 [`@euinvoiceapi/client`](https://www.npmjs.com/package/@euinvoiceapi/client).
 
-Generate, validate, and parse [German XRechnung and ZUGFeRD](#germany-xrechnung-and-zugferd)
-and [French Factur-X](#france-factur-x) invoices.
+Generate, validate, and parse [German XRechnung and ZUGFeRD](#germany-xrechnung-and-zugferd),
+[French Factur-X](#france-factur-x), and [Belgian Peppol BIS Billing](#belgium-peppol-bis-billing)
+documents.
 
 ## Requirements
 
@@ -116,13 +117,14 @@ const xml = await client.generateXRechnung({
 ```
 
 `generateZugferd` returns a `Blob`/`File` (with the response filename when provided). For
-invoice parsing and validation, pass a `Blob` and specify the document media type:
+invoice parsing and validation, pass a `Blob` and specify the document media type. Existing
+German methods are unchanged, and `client.markets.de.invoices` is the same generated API as
+`client.invoices`.
 
 ```ts
+const pdfBlob = await client.generateZugferd({ inputInvoiceDto: invoice });
 const report = await client.validateInvoice(pdfBlob, 'application/pdf');
-if (!report.valid) {
-  console.log(report.issues);
-}
+const parsed = report.valid ? await client.parseInvoice(pdfBlob, 'application/pdf') : undefined;
 ```
 
 In Node.js, create a `Blob` from file bytes, for example `new Blob([await readFile('invoice.pdf')])`.
@@ -143,21 +145,82 @@ For a domestic B2C invoice (`transactionCode: 'B2C'`), set the buyer's
 `electronicAddressSchemeId` to `'EM'` and `electronicAddress` to the buyer's email
 address without a scheme prefix. For domestic B2B, use `'0225'` for the buyer's
 routing address, distinct from the legal SIREN identifier scheme (`'0002'`).
+When building a typed `FacturXInputDto`, use `FacturXInputDtoTransactionCodeEnum.B2C`
+for the wire value `B2C`.
 
 ```ts
-const facturX = client.markets.fr.invoices;
-const xml = await facturX.generateXml({ facturXInputDto: facturXInvoice, profile: 'EN16931' });
-const pdf = await facturX.generatePdf({ facturXInputDto: facturXInvoice });
-const report = await facturX.validate(pdf, 'application/pdf');
-const parsed = await facturX.parse(new Blob([xml]), 'application/xml');
+import type { FacturXInputDto } from '@euinvoiceapi/client';
+
+async function processFacturX(facturXInvoice: FacturXInputDto) {
+  const facturX = client.markets.fr.invoices;
+  const xml = await facturX.generateXml({ facturXInputDto: facturXInvoice, profile: 'EN16931' });
+  const pdf = await facturX.generatePdf({ facturXInputDto: facturXInvoice });
+  const report = await facturX.validate(pdf, 'application/pdf');
+  const parsed = await facturX.parse(new Blob([xml]), 'application/xml');
+  return { xml, pdf, report, parsed };
+}
 ```
 
 PDF generation produces PDF/A-3 with the EN 16931 CII invoice embedded as `factur-x.xml`.
 XML generation (default `EN16931`), validation, and parsing support `MINIMUM`, `BASIC`,
 and `EN16931`. Only EN 16931 is checked against FNFE-MPE BR-FR-CTC 1.4.0.04;
 MINIMUM and BASIC are not French B2B reform profiles. The report describes technical
-checks, not legal or tax advice, legal compliance, or platform acceptance. PDF/A-3 and
-embedded XML results are separate; parsing does not validate the document.
+checks, not legal or tax advice or a guarantee of platform acceptance. PDF/A-3 and embedded XML
+results are separate, and validation does not compare the visible PDF with its XML. Parsing is
+not a substitute for the validation report.
+
+### Belgium: Peppol BIS Billing
+
+Use `client.markets.be.invoices` with a `PeppolInputDto` to generate Peppol BIS Billing 3.0
+UBL 2.1 XML. The input type code selects an invoice (`380`) or credit note (`381`).
+
+```ts
+import { PeppolInputDtoInvoiceTypeCodeEnum, type PeppolInputDto } from '@euinvoiceapi/client';
+
+const invoice: PeppolInputDto = {
+  invoiceNumber: 'EXAMPLE-380',
+  invoiceTypeCode: PeppolInputDtoInvoiceTypeCodeEnum._380,
+  issueDate: '2026-12-25',
+  currency: 'EUR',
+  buyerReference: 'EXAMPLE-BUYER',
+  seller: {
+    name: 'Example Seller',
+    endpoint: { schemeId: '0208', id: '0123456749' },
+    enterpriseNumber: '0123456749',
+    vatId: 'BE0123456749',
+    address: { countryCode: 'BE' },
+  },
+  buyer: {
+    name: 'Example Buyer',
+    endpoint: { schemeId: '9925', id: 'BE1123456770' },
+    enterpriseNumber: '1123456770',
+    vatId: 'BE1123456770',
+    address: { countryCode: 'BE' },
+  },
+  items: [{ name: 'Example service', quantity: '2', unitCode: 'C62', unitPrice: '50.00',
+    vatCategory: 'S', vatRate: '21' }],
+};
+
+const peppol = client.markets.be.invoices;
+const xml = await peppol.generateXml({ peppolInputDto: invoice });
+const creditNoteXml = await peppol.generateXml({
+  peppolInputDto: {
+    ...invoice,
+    invoiceNumber: 'EXAMPLE-381',
+    invoiceTypeCode: PeppolInputDtoInvoiceTypeCodeEnum._381,
+    precedingInvoiceReference: invoice.invoiceNumber,
+  },
+});
+const document = new Blob([xml]);
+const report = await peppol.validate(document);
+const parsed = report.valid ? await peppol.parse(document, 'text/xml') : undefined;
+```
+
+Validation and parsing accept XML only (`application/xml` by default, or `text/xml`).
+The API validates the document and returns selected fields and declared totals when parsing;
+the result is not a lossless copy of the UBL document. Keep Belgian enterprise numbers and
+endpoint IDs as strings to preserve leading zeros. Payment due dates are supported only
+for `380`. The API does not send documents over Peppol or verify network registration or delivery.
 
 ## Important behavior
 
@@ -165,6 +228,10 @@ embedded XML results are separate; parsing does not validate the document.
 - The default base URL is the live production API. Generation, parsing, and authenticated
   validation may consume credits; use a local mock `basePath` when testing.
 - Validation can return HTTP 200 with `valid: false`; inspect the report.
+- Validation checks technical document rules. It does not certify legal or tax compliance
+  or guarantee acceptance by a recipient or platform.
+- Invoice payloads and documents are processed in memory and are not retained. Limited account,
+  billing, rate-limit, and operational metadata may be retained.
 - Do not automatically retry billed POST requests.
 - Never log or commit API keys, invoice payloads, generated documents, or customer data.
 
@@ -182,10 +249,12 @@ npm run test:consumer
 npm audit
 ```
 
-`npm run generate:check` regenerates the API code and fails if the checked-in generated files
-are out of date. Before generation, XML and PDF request bodies for invoice parsing and validation
-are normalized to binary so the generated client accepts raw `Blob` data for every supported
-document format.
+`npm run generate:check` regenerates the client and its reference docs and fails if the checked-in
+output is out of date. The generator normalizes the main invoice parse and validate request bodies
+to binary so those methods accept raw `Blob` data. The generated ZUGFeRD-specific parser example
+uses XML text to match that method's existing `string` parameter.
+`npm test` compiles the TypeScript snippets in the reference docs and the DE, FR, and BE README
+examples against the built SDK without making API requests.
 
 ## Install
 

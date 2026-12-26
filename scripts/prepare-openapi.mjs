@@ -23,7 +23,7 @@ for (const [path, { post }] of Object.entries(spec.paths)) {
   }
 }
 
-for (const path of ['de', 'fr'].flatMap((market) => [
+for (const path of ['de', 'fr', 'be'].flatMap((market) => [
   `/v1/markets/${market}/invoices/validate`,
   `/v1/markets/${market}/invoices/parse`,
 ])) {

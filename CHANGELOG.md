@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Regenerate from public OpenAPI 1.12.0 and add typed Belgian Peppol BIS Billing XML generation (invoices and credit notes), validation, and parsing under `client.markets.be.invoices`. Existing German and French methods are unchanged.
+- Fix generated TypeScript request and error examples for Germany, France, and Belgium, and check documentation snippets in the test suite.
+
 ## 0.10.1 — 2026-12-25
 
 - Sync with public OpenAPI 1.11.0, which accepts `EM` for Factur-X electronic email addresses, including domestic French B2C buyers.

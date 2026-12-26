@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { EuInvoiceClient, ResponseError } from '../dist/index.js';
+import { EuInvoiceClient, PeppolInputDtoInvoiceTypeCodeEnum, ResponseError } from '../dist/index.js';
 
 const apiKey = 'synthetic-test-api-key';
 const invoice = {
@@ -286,5 +286,78 @@ test('French validation and parsing preserve raw PDF and XML and return distinct
   assert.deepEqual(calls.map(({ path, init }) => [path, init.headers['Content-Type'], init.body]), [
     ['/v1/markets/fr/invoices/validate', 'application/pdf', pdf],
     ['/v1/markets/fr/invoices/parse', 'text/xml', xml],
+  ]);
+});
+
+test('Belgian generation sends invoice and credit note codes and returns UBL XML text', async () => {
+  const spec = JSON.parse(await readFile(new URL('../openapi/openapi.json', import.meta.url), 'utf8'));
+  const path = '/v1/markets/be/invoices/generate/peppol-bis/xml';
+  const example = spec.paths[path].post.requestBody.content['application/json'].examples.belgianInvoice.value;
+  const { dueDate, ...creditNote } = {
+    ...example,
+    invoiceNumber: 'EXAMPLE-381',
+    invoiceTypeCode: PeppolInputDtoInvoiceTypeCodeEnum._381,
+    precedingInvoiceReference: example.invoiceNumber,
+  };
+  const payloads = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    fetchApi: async (url, init) => {
+      assert.equal(new URL(url).pathname, path);
+      assert.equal(init.method, 'POST');
+      assert.equal(init.headers['X-API-Key'], apiKey);
+      assert.equal(init.headers['Content-Type'], 'application/json');
+      const payload = JSON.parse(init.body);
+      payloads.push(payload);
+      return new Response(payload.invoiceTypeCode === '380' ? '<Invoice/>' : '<CreditNote/>', {
+        headers: { 'content-type': 'application/xml' },
+      });
+    },
+  });
+  const be = client.markets.be.invoices;
+  assert.equal(await be.generateXml({
+    peppolInputDto: { ...example, invoiceTypeCode: PeppolInputDtoInvoiceTypeCodeEnum._380 },
+  }), '<Invoice/>');
+  assert.equal(await be.generateXml({ peppolInputDto: creditNote }), '<CreditNote/>');
+  assert.deepEqual(payloads, [example, creditNote]);
+});
+
+test('Belgian document helpers post raw XML and keep validation and parsing results distinct', async () => {
+  const report = { valid: false, rulesetVersion: 'test-rules', issues: [{ code: 'BR-01', severity: 'error' }] };
+  const parsed = {
+    invoiceNumber: 'EXAMPLE-381',
+    invoiceTypeCode: '381',
+    issueDate: '2026-12-25',
+    currency: 'EUR',
+    seller: { name: 'Example Seller', endpoint: { schemeId: '0208', id: '0123456749' } },
+    buyer: { name: 'Example Buyer' },
+    items: [],
+    netAmount: '100.00',
+    taxAmount: '21.00',
+    grandTotalAmount: '121.00',
+    payableAmount: '121.00',
+  };
+  const calls = [];
+  const client = new EuInvoiceClient({
+    apiKey,
+    fetchApi: async (url, init) => {
+      const path = new URL(url).pathname;
+      assert.equal(init.method, 'POST');
+      assert.equal(init.headers['X-API-Key'], apiKey);
+      calls.push([path, init.headers['Content-Type'], init.body]);
+      return Response.json(path.endsWith('/validate') ? report : parsed);
+    },
+  });
+  const be = client.markets.be.invoices;
+  const invoice = new Blob(['<Invoice/>']);
+  const creditNote = new Blob(['<CreditNote/>']);
+  assert.deepEqual(await be.validate(invoice), report);
+  const result = await be.parse(creditNote, 'text/xml');
+  assert.equal(result.invoiceTypeCode, '381');
+  assert.equal(result.seller.endpoint.id, '0123456749');
+  assert.equal(result.payableAmount, '121.00');
+  assert.deepEqual(calls, [
+    ['/v1/markets/be/invoices/validate', 'application/xml', invoice],
+    ['/v1/markets/be/invoices/parse', 'text/xml', creditNote],
   ]);
 });

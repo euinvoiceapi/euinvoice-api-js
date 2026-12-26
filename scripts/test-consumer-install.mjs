@@ -1,15 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { randomUUID } from 'node:crypto';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const temporaryDirectory = await mkdtemp(resolve(tmpdir(), 'euinvoice-client-consumer-'));
+const temporaryDirectory = resolve(root, '.tmp', `euinvoice-client-consumer-${randomUUID()}`);
 const consumerDirectory = resolve(temporaryDirectory, 'consumer');
 
 try {
-  await mkdir(consumerDirectory);
+  await mkdir(consumerDirectory, { recursive: true });
+  await writeFile(resolve(consumerDirectory, 'package.json'), '{"private":true,"type":"module"}\n');
 
   const packOutput = execFileSync(
     'npm',
@@ -48,13 +49,17 @@ assert.ok(client.invoices instanceof InvoicesApi);
     resolve(consumerDirectory, 'consumer.ts'),
     `import {
   EuInvoiceClient,
-      InvoiceLineItemDtoVatCategoryEnum,
+  InvoiceLineItemDtoVatCategoryEnum,
+  PeppolInputDtoInvoiceTypeCodeEnum,
   type FacturXInputDto,
   type FacturXParsedDto,
   type FacturXReportDto,
   type HttpFile,
   type InputInvoiceDto,
   type InvoiceValidationReportDto,
+  type PeppolInputDto,
+  type PeppolParsedDto,
+  type PeppolReportDto,
 } from '@euinvoiceapi/client';
 
 const invoice: InputInvoiceDto = {
@@ -121,6 +126,28 @@ function checkFacturXTypes(frInvoice: FacturXInputDto, document: Blob) {
   return { xml, pdf, report, parsed };
 }
 void checkFacturXTypes;
+
+function checkPeppolTypes(invoice: PeppolInputDto, document: Blob) {
+  const be = client.markets.be.invoices;
+  const xml: Promise<string> = be.generateXml({
+    peppolInputDto: { ...invoice, invoiceTypeCode: PeppolInputDtoInvoiceTypeCodeEnum._380 },
+  });
+  const creditNote = be.generateXml({
+    peppolInputDto: { ...invoice, invoiceTypeCode: PeppolInputDtoInvoiceTypeCodeEnum._381 },
+  });
+  const report: Promise<PeppolReportDto> = be.validate(document);
+  const parsed: Promise<PeppolParsedDto> = be.parse(document, 'text/xml');
+  // @ts-expect-error Type 384 is not supported by the Belgian generate route.
+  void be.generateXml({ peppolInputDto: { ...invoice, invoiceTypeCode: '384' } });
+  // @ts-expect-error Belgian validation accepts XML only.
+  void be.validate(document, 'application/pdf');
+  // @ts-expect-error Belgian parsing accepts a Blob, not invoice JSON.
+  void be.parse(invoice);
+  // @ts-expect-error Validation reports do not contain parsed invoice totals.
+  void be.validate(document).then((result) => result.payableAmount);
+  return { xml, creditNote, report, parsed };
+}
+void checkPeppolTypes;
 `,
   );
 

@@ -31,44 +31,59 @@ Name | Type
 ## Example
 
 ```typescript
-import type { InputZugferdInvoiceDto } from '@euinvoiceapi/client'
+import { InputZugferdInvoiceDtoInvoiceTypeCodeEnum, InvoiceLineItemDtoVatCategoryEnum } from '@euinvoiceapi/client';
+import type { InputZugferdInvoiceDto } from '@euinvoiceapi/client';
 
-// TODO: Update the object below with actual values
 const example = {
-  "invoiceNumber": null,
-  "issueDate": null,
-  "seller": null,
-  "sellerTaxRegistrationId": null,
-  "buyer": null,
-  "purchaseOrderReference": null,
-  "contractReference": null,
-  "projectReference": null,
-  "actualDeliveryDate": null,
-  "invoicingPeriod": null,
-  "sellerContact": null,
-  "payment": null,
-  "currency": EUR,
-  "allowances": null,
-  "charges": null,
-  "items": null,
-  "invoiceTypeCode": null,
-  "precedingInvoiceReference": null,
-  "buyerReference": null,
-  "receivedAdvance": null,
-  "receivedAdvances": null,
-} satisfies InputZugferdInvoiceDto
-
-console.log(example)
-
-// Convert the instance to a JSON string
-const exampleJSON: string = JSON.stringify(example)
-console.log(exampleJSON)
-
-// Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as InputZugferdInvoiceDto
-console.log(exampleParsed)
+  "invoiceTypeCode": InputZugferdInvoiceDtoInvoiceTypeCodeEnum._380,
+  "invoiceNumber": "INV-2025-SIMPLE-001",
+  "issueDate": "2025-03-08",
+  "seller": {
+    "name": "Example Seller GmbH",
+    "vatId": "DE123456789",
+    "electronicAddress": {
+      "value": "seller@example.com",
+      "schemeId": "EM",
+    },
+    "address": {
+      "streetName": "Hauptstrasse 1",
+      "city": "Berlin",
+      "postalCode": "10115",
+      "countryCode": "DE",
+    },
+  },
+  "buyer": {
+    "name": "Example Buyer GmbH",
+    "electronicAddress": {
+      "value": "ap@example.com",
+      "schemeId": "EM",
+    },
+    "address": {
+      "streetName": "Nebenstrasse 2",
+      "city": "Munich",
+      "postalCode": "80331",
+      "countryCode": "DE",
+    },
+  },
+  "sellerContact": {
+    "name": "Accounts Receivable",
+    "telephone": "+49 30 12345678",
+    "electronicMail": "billing@example.com",
+  },
+  "payment": {
+    "meansCode": "58",
+    "payeeAccountIdentifier": "DE89370400440532013000",
+  },
+  "currency": "EUR",
+  "items": [{
+    "description": "Monthly software subscription",
+    "quantity": "1",
+    "unitCode": "HUR",
+    "unitPrice": "49.00",
+    "vatCategory": InvoiceLineItemDtoVatCategoryEnum.S,
+    "vatRate": "19",
+  }],
+} satisfies InputZugferdInvoiceDto;
 ```
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-

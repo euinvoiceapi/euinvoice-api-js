@@ -17,30 +17,22 @@ Name | Type
 ## Example
 
 ```typescript
-import type { FacturXPartyDto } from '@euinvoiceapi/client'
+import type { FacturXPartyDto } from '@euinvoiceapi/client';
 
-// TODO: Update the object below with actual values
 const example = {
-  "name": null,
-  "address": null,
-  "siren": null,
-  "siret": null,
-  "vatId": null,
-  "electronicAddress": null,
-  "electronicAddressSchemeId": null,
-} satisfies FacturXPartyDto
-
-console.log(example)
-
-// Convert the instance to a JSON string
-const exampleJSON: string = JSON.stringify(example)
-console.log(exampleJSON)
-
-// Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as FacturXPartyDto
-console.log(exampleParsed)
+  "name": "Fournisseur Exemple",
+  "address": {
+    "countryCode": "FR",
+    "streetName": "1 rue Exemple",
+    "postalCode": "75001",
+    "city": "Paris",
+  },
+  "siren": "123456782",
+  "siret": "12345678200010",
+  "vatId": "FR18123456782",
+  "electronicAddress": "123456782",
+  "electronicAddressSchemeId": "0002",
+} satisfies FacturXPartyDto;
 ```
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-
