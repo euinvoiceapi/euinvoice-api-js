@@ -55,7 +55,7 @@ jobs:
         run: |
           npm run generate:check
           npm test
-          npm run test:consumer
+          npm run test:consumer -- --release
 
       - name: Publish package
         run: npm publish

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.11.1
+
+- Correct the packaged changelog so Belgian support and TypeScript documentation fixes are listed under the SDK version that shipped them, 0.11.0.
+
+## 0.11.0 — 2026-12-26
+
 - Regenerate from public OpenAPI 1.12.0 and add typed Belgian Peppol BIS Billing XML generation (invoices and credit notes), validation, and parsing under `client.markets.be.invoices`. Existing German and French methods are unchanged.
 - Fix generated TypeScript request and error examples for Germany, France, and Belgium, and check documentation snippets in the test suite.
 

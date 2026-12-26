@@ -47,10 +47,15 @@ if prompted, and leave the environment name empty. No npm token is needed.
 1. Create a release branch from the latest `main`. Run `npm version patch --no-git-tag-version`
    (or choose a different version bump), then `npm run generate`. The generator takes the SDK
    version from the root `package.json`, independently of the OpenAPI document version.
-2. Update `CHANGELOG.md` and merge the release pull request after CI passes.
+2. Move the shipped entries from `Unreleased` into a non-empty section for the new SDK
+   version, immediately below the now-empty `Unreleased` section. Run
+   `npm run test:consumer -- --release` to verify the changelog in the actual npm tarball.
+   Merge the release pull request after CI passes.
 3. Publish a stable GitHub Release with a tag matching the package version (for example,
    `v0.1.2`), targeting the release commit on `main`. The `Publish to npm` workflow checks the
-   tag and the package before publishing. Merging alone does not publish anything.
+   tag and the package before publishing. Use a `What's changed` section based on the
+   changelog and link to the comparison with the previous tag. Merging alone does not
+   publish anything.
 
 ## Usage
 
