@@ -1,10 +1,10 @@
 {
   "name": "@euinvoiceapi/client",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "publishConfig": {
     "access": "public"
   },
-  "description": "TypeScript/JavaScript client for the EU Invoice API (XRechnung, ZUGFeRD, Factur-X)",
+  "description": "TypeScript/JavaScript SDK for the EU Invoice API: XRechnung and ZUGFeRD (DE), Factur-X (FR), and Peppol BIS Billing 3.0 (BE)",
   "license": "MIT",
   "author": "MZ Art-Dev Mateusz Zastawny",
   "repository": {
@@ -22,6 +22,9 @@
     "xrechnung",
     "zugferd",
     "factur-x",
+    "peppol",
+    "peppol-bis",
+    "ubl",
     "typescript",
     "javascript",
     "sdk",
