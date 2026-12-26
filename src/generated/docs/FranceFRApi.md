@@ -22,6 +22,7 @@ Generate a PDF/A-3 with the EN16931 CII invoice embedded as factur-x.xml. Only E
 ### Example
 
 ```ts
+import { FacturXInputDtoOperationCategoryEnum, FacturXInputDtoTransactionCodeEnum, FacturXLineDtoVatCategoryEnum } from '@euinvoiceapi/client';
 import {
   Configuration,
   FranceFRApi,
@@ -30,7 +31,7 @@ import type { FacturXInvoicesControllerGeneratePdfRequest } from '@euinvoiceapi/
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -38,7 +39,56 @@ async function example() {
 
   const body = {
     // FacturXInputDto
-    facturXInputDto: {"invoiceNumber":"FR-DEMO-001","issueDate":"2026-12-01","currency":"EUR","buyerReference":"FR-DEMO-ORDER","transactionCode":"B2B","operationCategory":"S1","recoveryFeeNote":"Indemnite forfaitaire pour frais de recouvrement : 40 EUR.","latePaymentPenaltyNote":"Penalites de retard au taux contractuel applicable.","earlyPaymentDiscountNote":"Pas d’escompte pour paiement anticipe.","seller":{"name":"Fournisseur Exemple","address":{"countryCode":"FR","streetName":"1 rue Exemple","postalCode":"75001","city":"Paris"},"siren":"123456782","siret":"12345678200010","vatId":"FR18123456782","electronicAddress":"123456782","electronicAddressSchemeId":"0002"},"buyer":{"name":"Client Exemple","address":{"countryCode":"FR","streetName":"2 rue Exemple","postalCode":"69001","city":"Lyon"},"siren":"123456790","electronicAddress":"123456790","electronicAddressSchemeId":"0225"},"payment":{"meansCode":"58","payeeAccountIdentifier":"FR7630006000011234567890189","dueDate":"2026-12-31"},"items":[{"description":"Service exemple","quantity":"2","unitCode":"C62","unitPrice":"50.00","vatCategory":"S","vatRate":"20"}]},
+    facturXInputDto: {
+      "invoiceNumber": "FR-DEMO-001",
+      "issueDate": "2026-12-01",
+      "currency": "EUR",
+      "buyerReference": "FR-DEMO-ORDER",
+      "transactionCode": FacturXInputDtoTransactionCodeEnum.B2B,
+      "operationCategory": FacturXInputDtoOperationCategoryEnum.S1,
+      "recoveryFeeNote": "Indemnite forfaitaire pour frais de recouvrement : 40 EUR.",
+      "latePaymentPenaltyNote": "Penalites de retard au taux contractuel applicable.",
+      "earlyPaymentDiscountNote": "Pas d’escompte pour paiement anticipe.",
+      "seller": {
+        "name": "Fournisseur Exemple",
+        "address": {
+          "countryCode": "FR",
+          "streetName": "1 rue Exemple",
+          "postalCode": "75001",
+          "city": "Paris",
+        },
+        "siren": "123456782",
+        "siret": "12345678200010",
+        "vatId": "FR18123456782",
+        "electronicAddress": "123456782",
+        "electronicAddressSchemeId": "0002",
+      },
+      "buyer": {
+        "name": "Client Exemple",
+        "address": {
+          "countryCode": "FR",
+          "streetName": "2 rue Exemple",
+          "postalCode": "69001",
+          "city": "Lyon",
+        },
+        "siren": "123456790",
+        "electronicAddress": "123456790",
+        "electronicAddressSchemeId": "0225",
+      },
+      "payment": {
+        "meansCode": "58",
+        "payeeAccountIdentifier": "FR7630006000011234567890189",
+        "dueDate": "2026-12-31",
+      },
+      "items": [{
+        "description": "Service exemple",
+        "quantity": "2",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "vatCategory": FacturXLineDtoVatCategoryEnum.S,
+        "vatRate": "20",
+      }],
+    },
   } satisfies FacturXInvoicesControllerGeneratePdfRequest;
 
   try {
@@ -98,6 +148,7 @@ Generate MINIMUM, BASIC or EN16931 XML. Only EN16931 is checked against FNFE-MPE
 ### Example
 
 ```ts
+import { FacturXInputDtoOperationCategoryEnum, FacturXInputDtoTransactionCodeEnum, FacturXInvoicesControllerGenerateXmlProfileEnum, FacturXLineDtoVatCategoryEnum } from '@euinvoiceapi/client';
 import {
   Configuration,
   FranceFRApi,
@@ -106,7 +157,7 @@ import type { FacturXInvoicesControllerGenerateXmlRequest } from '@euinvoiceapi/
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -114,9 +165,58 @@ async function example() {
 
   const body = {
     // FacturXInputDto
-    facturXInputDto: {"invoiceNumber":"FR-DEMO-001","issueDate":"2026-12-01","currency":"EUR","buyerReference":"FR-DEMO-ORDER","transactionCode":"B2B","operationCategory":"S1","recoveryFeeNote":"Indemnite forfaitaire pour frais de recouvrement : 40 EUR.","latePaymentPenaltyNote":"Penalites de retard au taux contractuel applicable.","earlyPaymentDiscountNote":"Pas d’escompte pour paiement anticipe.","seller":{"name":"Fournisseur Exemple","address":{"countryCode":"FR","streetName":"1 rue Exemple","postalCode":"75001","city":"Paris"},"siren":"123456782","siret":"12345678200010","vatId":"FR18123456782","electronicAddress":"123456782","electronicAddressSchemeId":"0002"},"buyer":{"name":"Client Exemple","address":{"countryCode":"FR","streetName":"2 rue Exemple","postalCode":"69001","city":"Lyon"},"siren":"123456790","electronicAddress":"123456790","electronicAddressSchemeId":"0225"},"payment":{"meansCode":"58","payeeAccountIdentifier":"FR7630006000011234567890189","dueDate":"2026-12-31"},"items":[{"description":"Service exemple","quantity":"2","unitCode":"C62","unitPrice":"50.00","vatCategory":"S","vatRate":"20"}]},
+    facturXInputDto: {
+      "invoiceNumber": "FR-DEMO-001",
+      "issueDate": "2026-12-01",
+      "currency": "EUR",
+      "buyerReference": "FR-DEMO-ORDER",
+      "transactionCode": FacturXInputDtoTransactionCodeEnum.B2B,
+      "operationCategory": FacturXInputDtoOperationCategoryEnum.S1,
+      "recoveryFeeNote": "Indemnite forfaitaire pour frais de recouvrement : 40 EUR.",
+      "latePaymentPenaltyNote": "Penalites de retard au taux contractuel applicable.",
+      "earlyPaymentDiscountNote": "Pas d’escompte pour paiement anticipe.",
+      "seller": {
+        "name": "Fournisseur Exemple",
+        "address": {
+          "countryCode": "FR",
+          "streetName": "1 rue Exemple",
+          "postalCode": "75001",
+          "city": "Paris",
+        },
+        "siren": "123456782",
+        "siret": "12345678200010",
+        "vatId": "FR18123456782",
+        "electronicAddress": "123456782",
+        "electronicAddressSchemeId": "0002",
+      },
+      "buyer": {
+        "name": "Client Exemple",
+        "address": {
+          "countryCode": "FR",
+          "streetName": "2 rue Exemple",
+          "postalCode": "69001",
+          "city": "Lyon",
+        },
+        "siren": "123456790",
+        "electronicAddress": "123456790",
+        "electronicAddressSchemeId": "0225",
+      },
+      "payment": {
+        "meansCode": "58",
+        "payeeAccountIdentifier": "FR7630006000011234567890189",
+        "dueDate": "2026-12-31",
+      },
+      "items": [{
+        "description": "Service exemple",
+        "quantity": "2",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "vatCategory": FacturXLineDtoVatCategoryEnum.S,
+        "vatRate": "20",
+      }],
+    },
     // 'MINIMUM' | 'BASIC' | 'EN16931' | Factur-X XML profile. Defaults to EN16931. MINIMUM and BASIC are not French B2B reform profiles. (optional)
-    profile: profile_example,
+    profile: FacturXInvoicesControllerGenerateXmlProfileEnum.En16931,
   } satisfies FacturXInvoicesControllerGenerateXmlRequest;
 
   try {
@@ -177,6 +277,7 @@ Read declared fields, without recalculating amounts. MINIMUM carries no lines; f
 ### Example
 
 ```ts
+import { readFile } from 'node:fs/promises';
 import {
   Configuration,
   FranceFRApi,
@@ -185,7 +286,7 @@ import type { FacturXInvoicesControllerParseInvoiceRequest } from '@euinvoiceapi
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -193,7 +294,7 @@ async function example() {
 
   const body = {
     // Blob | Raw CII XML or a hybrid PDF with a factur-x.xml attachment.
-    body: BINARY_DATA_HERE,
+    body: new Blob([await readFile('invoice.xml')]),
   } satisfies FacturXInvoicesControllerParseInvoiceRequest;
 
   try {
@@ -253,6 +354,7 @@ Recognizes MINIMUM, BASIC and EN16931. Completed checks return HTTP 200, even fo
 ### Example
 
 ```ts
+import { readFile } from 'node:fs/promises';
 import {
   Configuration,
   FranceFRApi,
@@ -261,7 +363,7 @@ import type { FacturXInvoicesControllerValidateInvoiceRequest } from '@euinvoice
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -269,7 +371,7 @@ async function example() {
 
   const body = {
     // Blob | Raw CII XML or a hybrid PDF with a factur-x.xml attachment.
-    body: BINARY_DATA_HERE,
+    body: new Blob([await readFile('invoice.xml')]),
   } satisfies FacturXInvoicesControllerValidateInvoiceRequest;
 
   try {
@@ -316,4 +418,3 @@ example().catch(console.error);
 | **503** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-

@@ -21,6 +21,7 @@ Generate and validate a UBL Invoice (380) or CreditNote (381), using Peppol bill
 ### Example
 
 ```ts
+import { PeppolInputDtoInvoiceTypeCodeEnum } from '@euinvoiceapi/client';
 import {
   Configuration,
   BelgiumBEApi,
@@ -29,7 +30,7 @@ import type { PeppolInvoicesControllerGenerateXmlRequest } from '@euinvoiceapi/c
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -37,7 +38,46 @@ async function example() {
 
   const body = {
     // PeppolInputDto
-    peppolInputDto: {"invoiceNumber":"EXAMPLE-380","invoiceTypeCode":"380","issueDate":"2026-12-25","dueDate":"2027-01-24","currency":"EUR","buyerReference":"EXAMPLE-BUYER","seller":{"name":"Example Seller","endpoint":{"schemeId":"0208","id":"0123456749"},"enterpriseNumber":"0123456749","vatId":"BE0123456749","address":{"countryCode":"BE"}},"buyer":{"name":"Example Buyer","endpoint":{"schemeId":"9925","id":"BE1123456770"},"enterpriseNumber":"1123456770","vatId":"BE1123456770","address":{"countryCode":"BE"}},"items":[{"name":"Example service","quantity":"2","unitCode":"C62","unitPrice":"50.00","vatCategory":"S","vatRate":"21"}]},
+    peppolInputDto: {
+      "invoiceNumber": "EXAMPLE-380",
+      "invoiceTypeCode": PeppolInputDtoInvoiceTypeCodeEnum._380,
+      "issueDate": "2026-12-25",
+      "dueDate": "2027-01-24",
+      "currency": "EUR",
+      "buyerReference": "EXAMPLE-BUYER",
+      "seller": {
+        "name": "Example Seller",
+        "endpoint": {
+          "schemeId": "0208",
+          "id": "0123456749",
+        },
+        "enterpriseNumber": "0123456749",
+        "vatId": "BE0123456749",
+        "address": {
+          "countryCode": "BE",
+        },
+      },
+      "buyer": {
+        "name": "Example Buyer",
+        "endpoint": {
+          "schemeId": "9925",
+          "id": "BE1123456770",
+        },
+        "enterpriseNumber": "1123456770",
+        "vatId": "BE1123456770",
+        "address": {
+          "countryCode": "BE",
+        },
+      },
+      "items": [{
+        "name": "Example service",
+        "quantity": "2",
+        "unitCode": "C62",
+        "unitPrice": "50.00",
+        "vatCategory": "S",
+        "vatRate": "21",
+      }],
+    },
   } satisfies PeppolInvoicesControllerGenerateXmlRequest;
 
   try {
@@ -97,6 +137,7 @@ Validate the document and return structured invoice fields and declared totals. 
 ### Example
 
 ```ts
+import { readFile } from 'node:fs/promises';
 import {
   Configuration,
   BelgiumBEApi,
@@ -105,7 +146,7 @@ import type { PeppolInvoicesControllerParseRequest } from '@euinvoiceapi/client'
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -113,7 +154,7 @@ async function example() {
 
   const body = {
     // Blob | Original UTF-8 UBL 2.1 XML bytes (Invoice or CreditNote).
-    body: BINARY_DATA_HERE,
+    body: new Blob([await readFile('invoice.xml')]),
   } satisfies PeppolInvoicesControllerParseRequest;
 
   try {
@@ -173,6 +214,7 @@ Validate Invoice (380) or CreditNote (381) against UBL 2.1, EN 16931, Peppol bil
 ### Example
 
 ```ts
+import { readFile } from 'node:fs/promises';
 import {
   Configuration,
   BelgiumBEApi,
@@ -181,7 +223,7 @@ import type { PeppolInvoicesControllerValidateRequest } from '@euinvoiceapi/clie
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -189,7 +231,7 @@ async function example() {
 
   const body = {
     // Blob | Original UTF-8 UBL 2.1 XML bytes (Invoice or CreditNote).
-    body: BINARY_DATA_HERE,
+    body: new Blob([await readFile('invoice.xml')]),
   } satisfies PeppolInvoicesControllerValidateRequest;
 
   try {
@@ -236,4 +278,3 @@ example().catch(console.error);
 | **503** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-

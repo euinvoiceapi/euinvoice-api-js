@@ -18,11 +18,10 @@ import {
   Configuration,
   AccountApi,
 } from '@euinvoiceapi/client';
-import type { AccountControllerGetCreditsRequest } from '@euinvoiceapi/client';
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });

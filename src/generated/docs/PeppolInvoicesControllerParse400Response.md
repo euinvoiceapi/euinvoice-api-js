@@ -15,28 +15,15 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PeppolInvoicesControllerParse400Response } from '@euinvoiceapi/client'
+import { PeppolInvoicesControllerParse400ResponseCodeEnum } from '@euinvoiceapi/client';
+import type { PeppolInvoicesControllerParse400Response } from '@euinvoiceapi/client';
 
-// TODO: Update the object below with actual values
 const example = {
   "statusCode": 400,
-  "code": INVALID_INVOICE_DOCUMENT,
-  "message": The document could not be read as a supported UBL invoice or credit note.,
-  "resolution": Send the original XML bytes as application/xml or text/xml, encoded in UTF-8.,
-  "details": null,
-} satisfies PeppolInvoicesControllerParse400Response
-
-console.log(example)
-
-// Convert the instance to a JSON string
-const exampleJSON: string = JSON.stringify(example)
-console.log(exampleJSON)
-
-// Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as PeppolInvoicesControllerParse400Response
-console.log(exampleParsed)
+  "code": PeppolInvoicesControllerParse400ResponseCodeEnum.InvalidInvoiceDocument,
+  "message": "The document could not be read as a supported UBL invoice or credit note.",
+  "resolution": "Send the original XML bytes as application/xml or text/xml, encoded in UTF-8.",
+} satisfies PeppolInvoicesControllerParse400Response;
 ```
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-

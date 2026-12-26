@@ -14,27 +14,22 @@ Name | Type
 ## Example
 
 ```typescript
-import type { InvoicePartyDto } from '@euinvoiceapi/client'
+import type { InvoicePartyDto } from '@euinvoiceapi/client';
 
-// TODO: Update the object below with actual values
 const example = {
-  "name": null,
-  "vatId": null,
-  "electronicAddress": null,
-  "address": null,
-} satisfies InvoicePartyDto
-
-console.log(example)
-
-// Convert the instance to a JSON string
-const exampleJSON: string = JSON.stringify(example)
-console.log(exampleJSON)
-
-// Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as InvoicePartyDto
-console.log(exampleParsed)
+  "name": "Example Seller GmbH",
+  "vatId": "DE123456789",
+  "electronicAddress": {
+    "value": "seller@example.com",
+    "schemeId": "EM",
+  },
+  "address": {
+    "streetName": "Hauptstrasse 1",
+    "city": "Berlin",
+    "postalCode": "10115",
+    "countryCode": "DE",
+  },
+} satisfies InvoicePartyDto;
 ```
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-

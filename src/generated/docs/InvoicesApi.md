@@ -25,6 +25,7 @@ Generates UBL or CII XML from invoice data, validates it with KoSIT, and returns
 ### Example
 
 ```ts
+import { InputInvoiceDtoInvoiceTypeCodeEnum, InvoiceLineItemDtoVatCategoryEnum, InvoicesControllerGenerateXRechnungSyntaxEnum } from '@euinvoiceapi/client';
 import {
   Configuration,
   InvoicesApi,
@@ -33,7 +34,7 @@ import type { InvoicesControllerGenerateXRechnungRequest } from '@euinvoiceapi/c
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -41,9 +42,59 @@ async function example() {
 
   const body = {
     // 'ubl' | 'cii' | XML syntax to generate.
-    syntax: syntax_example,
+    syntax: InvoicesControllerGenerateXRechnungSyntaxEnum.Ubl,
     // InputInvoiceDto | Canonical invoice data used to generate XRechnung XML.
-    inputInvoiceDto: {"invoiceTypeCode":"380","invoiceNumber":"INV-2025-SIMPLE-001","issueDate":"2025-03-08","seller":{"name":"Example Seller GmbH","vatId":"DE123456789","electronicAddress":{"value":"seller@example.com","schemeId":"EM"},"address":{"streetName":"Hauptstrasse 1","city":"Berlin","postalCode":"10115","countryCode":"DE"}},"buyer":{"name":"Example Buyer GmbH","electronicAddress":{"value":"ap@example.com","schemeId":"EM"},"address":{"streetName":"Nebenstrasse 2","city":"Munich","postalCode":"80331","countryCode":"DE"}},"buyerReference":"04011000-12345-03","sellerContact":{"name":"Accounts Receivable","telephone":"+49 30 12345678","electronicMail":"billing@example.com"},"payment":{"meansCode":"58","payeeAccountIdentifier":"DE89370400440532013000"},"currency":"EUR","items":[{"description":"Monthly software subscription","quantity":"1","unitCode":"HUR","unitPrice":"49.00","vatCategory":"S","vatRate":"19"}]},
+    inputInvoiceDto: {
+      "invoiceTypeCode": InputInvoiceDtoInvoiceTypeCodeEnum._380,
+      "invoiceNumber": "INV-2025-SIMPLE-001",
+      "issueDate": "2025-03-08",
+      "seller": {
+        "name": "Example Seller GmbH",
+        "vatId": "DE123456789",
+        "electronicAddress": {
+          "value": "seller@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Hauptstrasse 1",
+          "city": "Berlin",
+          "postalCode": "10115",
+          "countryCode": "DE",
+        },
+      },
+      "buyer": {
+        "name": "Example Buyer GmbH",
+        "electronicAddress": {
+          "value": "ap@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Nebenstrasse 2",
+          "city": "Munich",
+          "postalCode": "80331",
+          "countryCode": "DE",
+        },
+      },
+      "buyerReference": "04011000-12345-03",
+      "sellerContact": {
+        "name": "Accounts Receivable",
+        "telephone": "+49 30 12345678",
+        "electronicMail": "billing@example.com",
+      },
+      "payment": {
+        "meansCode": "58",
+        "payeeAccountIdentifier": "DE89370400440532013000",
+      },
+      "currency": "EUR",
+      "items": [{
+        "description": "Monthly software subscription",
+        "quantity": "1",
+        "unitCode": "HUR",
+        "unitPrice": "49.00",
+        "vatCategory": InvoiceLineItemDtoVatCategoryEnum.S,
+        "vatRate": "19",
+      }],
+    },
   } satisfies InvoicesControllerGenerateXRechnungRequest;
 
   try {
@@ -105,6 +156,7 @@ Generates CII XRechnung XML, validates it with KoSIT, renders a PDF/A-1b busines
 ### Example
 
 ```ts
+import { InputInvoiceDtoInvoiceTypeCodeEnum, InvoiceLineItemDtoVatCategoryEnum } from '@euinvoiceapi/client';
 import {
   Configuration,
   InvoicesApi,
@@ -113,7 +165,7 @@ import type { InvoicesControllerGenerateZugferdRequest } from '@euinvoiceapi/cli
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -121,7 +173,57 @@ async function example() {
 
   const body = {
     // InputInvoiceDto | Canonical invoice data used to generate the embedded CII XRechnung.
-    inputInvoiceDto: {"invoiceTypeCode":"380","invoiceNumber":"INV-2025-SIMPLE-001","issueDate":"2025-03-08","seller":{"name":"Example Seller GmbH","vatId":"DE123456789","electronicAddress":{"value":"seller@example.com","schemeId":"EM"},"address":{"streetName":"Hauptstrasse 1","city":"Berlin","postalCode":"10115","countryCode":"DE"}},"buyer":{"name":"Example Buyer GmbH","electronicAddress":{"value":"ap@example.com","schemeId":"EM"},"address":{"streetName":"Nebenstrasse 2","city":"Munich","postalCode":"80331","countryCode":"DE"}},"buyerReference":"04011000-12345-03","sellerContact":{"name":"Accounts Receivable","telephone":"+49 30 12345678","electronicMail":"billing@example.com"},"payment":{"meansCode":"58","payeeAccountIdentifier":"DE89370400440532013000"},"currency":"EUR","items":[{"description":"Monthly software subscription","quantity":"1","unitCode":"HUR","unitPrice":"49.00","vatCategory":"S","vatRate":"19"}]},
+    inputInvoiceDto: {
+      "invoiceTypeCode": InputInvoiceDtoInvoiceTypeCodeEnum._380,
+      "invoiceNumber": "INV-2025-SIMPLE-001",
+      "issueDate": "2025-03-08",
+      "seller": {
+        "name": "Example Seller GmbH",
+        "vatId": "DE123456789",
+        "electronicAddress": {
+          "value": "seller@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Hauptstrasse 1",
+          "city": "Berlin",
+          "postalCode": "10115",
+          "countryCode": "DE",
+        },
+      },
+      "buyer": {
+        "name": "Example Buyer GmbH",
+        "electronicAddress": {
+          "value": "ap@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Nebenstrasse 2",
+          "city": "Munich",
+          "postalCode": "80331",
+          "countryCode": "DE",
+        },
+      },
+      "buyerReference": "04011000-12345-03",
+      "sellerContact": {
+        "name": "Accounts Receivable",
+        "telephone": "+49 30 12345678",
+        "electronicMail": "billing@example.com",
+      },
+      "payment": {
+        "meansCode": "58",
+        "payeeAccountIdentifier": "DE89370400440532013000",
+      },
+      "currency": "EUR",
+      "items": [{
+        "description": "Monthly software subscription",
+        "quantity": "1",
+        "unitCode": "HUR",
+        "unitPrice": "49.00",
+        "vatCategory": InvoiceLineItemDtoVatCategoryEnum.S,
+        "vatRate": "19",
+      }],
+    },
   } satisfies InvoicesControllerGenerateZugferdRequest;
 
   try {
@@ -190,7 +292,7 @@ import type { InvoicesControllerGenerateZugferdAdvanceEn16931Request } from '@eu
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -198,9 +300,51 @@ async function example() {
 
   const body = {
     // InputZugferdAdvanceInvoiceDto | Data for one advance under a positive VAT rate, with a payment due date before expected supply.
-    inputZugferdAdvanceInvoiceDto: {"invoiceNumber":"ADVANCE-DEMO-001","issueDate":"2026-12-01","seller":{"name":"Example Seller GmbH","vatId":"DE123456789","electronicAddress":{"value":"seller@example.com","schemeId":"EM"},"address":{"streetName":"Hauptstrasse 1","city":"Berlin","postalCode":"10115","countryCode":"DE"}},"buyer":{"name":"Example Buyer GmbH","electronicAddress":{"value":"ap@example.com","schemeId":"EM"},"address":{"streetName":"Nebenstrasse 2","city":"Munich","postalCode":"80331","countryCode":"DE"}},"sellerContact":{"name":"Accounts Receivable","telephone":"+49 30 12345678","electronicMail":"billing@example.com"},"payment":{"meansCode":"58","payeeAccountIdentifier":"DE89370400440532013000"},"description":"Anzahlung IT-Beratung","netAmount":"200.00","vatRate":"19","dueDate":"2026-12-10","expectedServiceDate":"2026-12-14"},
-    // 'zugferd-2.5.2' | 'zugferd-2.6' | Rules used to validate the generated XML. Defaults to zugferd-2.5.2. The ruleset does not change the EN 16931 profile identifier. (optional)
-    ruleset: ruleset_example,
+    inputZugferdAdvanceInvoiceDto: {
+      "invoiceNumber": "ADVANCE-DEMO-001",
+      "issueDate": "2026-12-01",
+      "seller": {
+        "name": "Example Seller GmbH",
+        "vatId": "DE123456789",
+        "electronicAddress": {
+          "value": "seller@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Hauptstrasse 1",
+          "city": "Berlin",
+          "postalCode": "10115",
+          "countryCode": "DE",
+        },
+      },
+      "buyer": {
+        "name": "Example Buyer GmbH",
+        "electronicAddress": {
+          "value": "ap@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Nebenstrasse 2",
+          "city": "Munich",
+          "postalCode": "80331",
+          "countryCode": "DE",
+        },
+      },
+      "sellerContact": {
+        "name": "Accounts Receivable",
+        "telephone": "+49 30 12345678",
+        "electronicMail": "billing@example.com",
+      },
+      "payment": {
+        "meansCode": "58",
+        "payeeAccountIdentifier": "DE89370400440532013000",
+      },
+      "description": "Anzahlung IT-Beratung",
+      "netAmount": "200.00",
+      "vatRate": "19",
+      "dueDate": "2026-12-10",
+      "expectedServiceDate": "2026-12-14",
+    },
   } satisfies InvoicesControllerGenerateZugferdAdvanceEn16931Request;
 
   try {
@@ -262,6 +406,7 @@ Generates EN 16931 CII, validates it against the selected ZUGFeRD rules, and emb
 ### Example
 
 ```ts
+import { InputZugferdInvoiceDtoInvoiceTypeCodeEnum, InvoiceLineItemDtoVatCategoryEnum } from '@euinvoiceapi/client';
 import {
   Configuration,
   InvoicesApi,
@@ -270,7 +415,7 @@ import type { InvoicesControllerGenerateZugferdEn16931Request } from '@euinvoice
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -278,9 +423,56 @@ async function example() {
 
   const body = {
     // InputZugferdInvoiceDto | Invoice data used to generate EN 16931 CII. BT-10 is optional.
-    inputZugferdInvoiceDto: {"invoiceTypeCode":"380","invoiceNumber":"INV-2025-SIMPLE-001","issueDate":"2025-03-08","seller":{"name":"Example Seller GmbH","vatId":"DE123456789","electronicAddress":{"value":"seller@example.com","schemeId":"EM"},"address":{"streetName":"Hauptstrasse 1","city":"Berlin","postalCode":"10115","countryCode":"DE"}},"buyer":{"name":"Example Buyer GmbH","electronicAddress":{"value":"ap@example.com","schemeId":"EM"},"address":{"streetName":"Nebenstrasse 2","city":"Munich","postalCode":"80331","countryCode":"DE"}},"sellerContact":{"name":"Accounts Receivable","telephone":"+49 30 12345678","electronicMail":"billing@example.com"},"payment":{"meansCode":"58","payeeAccountIdentifier":"DE89370400440532013000"},"currency":"EUR","items":[{"description":"Monthly software subscription","quantity":"1","unitCode":"HUR","unitPrice":"49.00","vatCategory":"S","vatRate":"19"}]},
-    // 'zugferd-2.5.2' | 'zugferd-2.6' | Rules used to validate the generated XML. Defaults to zugferd-2.5.2. The ruleset does not change the EN 16931 profile identifier. (optional)
-    ruleset: ruleset_example,
+    inputZugferdInvoiceDto: {
+      "invoiceTypeCode": InputZugferdInvoiceDtoInvoiceTypeCodeEnum._380,
+      "invoiceNumber": "INV-2025-SIMPLE-001",
+      "issueDate": "2025-03-08",
+      "seller": {
+        "name": "Example Seller GmbH",
+        "vatId": "DE123456789",
+        "electronicAddress": {
+          "value": "seller@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Hauptstrasse 1",
+          "city": "Berlin",
+          "postalCode": "10115",
+          "countryCode": "DE",
+        },
+      },
+      "buyer": {
+        "name": "Example Buyer GmbH",
+        "electronicAddress": {
+          "value": "ap@example.com",
+          "schemeId": "EM",
+        },
+        "address": {
+          "streetName": "Nebenstrasse 2",
+          "city": "Munich",
+          "postalCode": "80331",
+          "countryCode": "DE",
+        },
+      },
+      "sellerContact": {
+        "name": "Accounts Receivable",
+        "telephone": "+49 30 12345678",
+        "electronicMail": "billing@example.com",
+      },
+      "payment": {
+        "meansCode": "58",
+        "payeeAccountIdentifier": "DE89370400440532013000",
+      },
+      "currency": "EUR",
+      "items": [{
+        "description": "Monthly software subscription",
+        "quantity": "1",
+        "unitCode": "HUR",
+        "unitPrice": "49.00",
+        "vatCategory": InvoiceLineItemDtoVatCategoryEnum.S,
+        "vatRate": "19",
+      }],
+    },
   } satisfies InvoicesControllerGenerateZugferdEn16931Request;
 
   try {
@@ -342,6 +534,7 @@ Extracts the invoice XML from PDF when needed and maps supported UBL or CII fiel
 ### Example
 
 ```ts
+import { readFile } from 'node:fs/promises';
 import {
   Configuration,
   InvoicesApi,
@@ -350,7 +543,7 @@ import type { InvoicesControllerParseInvoiceRequest } from '@euinvoiceapi/client
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -358,7 +551,7 @@ async function example() {
 
   const body = {
     // Blob | Raw XRechnung XML or a PDF containing exactly one embedded XML invoice.
-    body: BINARY_DATA_HERE,
+    body: new Blob([await readFile('invoice.xml')]),
   } satisfies InvoicesControllerParseInvoiceRequest;
 
   try {
@@ -419,6 +612,7 @@ Maps supported fields from EN 16931 CII invoice, credit note, corrected invoice 
 ### Example
 
 ```ts
+import { readFile } from 'node:fs/promises';
 import {
   Configuration,
   InvoicesApi,
@@ -427,7 +621,7 @@ import type { InvoicesControllerParseZugferdInvoiceRequest } from '@euinvoiceapi
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -435,7 +629,7 @@ async function example() {
 
   const body = {
     // string | Raw EN 16931 CII XML or a PDF containing exactly one embedded invoice XML.
-    body: body_example,
+    body: await readFile('invoice.xml', 'utf8'),
   } satisfies InvoicesControllerParseZugferdInvoiceRequest;
 
   try {
@@ -496,6 +690,7 @@ Accepts raw XML or PDF bytes. Omit ruleset for the existing KoSIT validation, or
 ### Example
 
 ```ts
+import { readFile } from 'node:fs/promises';
 import {
   Configuration,
   InvoicesApi,
@@ -504,7 +699,7 @@ import type { InvoicesControllerValidateInvoiceRequest } from '@euinvoiceapi/cli
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -512,9 +707,7 @@ async function example() {
 
   const body = {
     // Blob | Raw XML or PDF bytes. PDF validation checks only its embedded XML.
-    body: BINARY_DATA_HERE,
-    // 'zugferd-2.5.2' | 'zugferd-2.6' | Selects the ZUGFeRD EN 16931 XML rules to apply. Omit for the existing KoSIT validation. This selects a rule set, not the detected version of the input document. (optional)
-    ruleset: ruleset_example,
+    body: new Blob([await readFile('invoice.xml')]),
   } satisfies InvoicesControllerValidateInvoiceRequest;
 
   try {
@@ -563,4 +756,3 @@ example().catch(console.error);
 | **503** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-

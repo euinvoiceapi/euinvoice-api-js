@@ -24,11 +24,10 @@ import {
   Configuration,
   AccountApi,
 } from '@euinvoiceapi/client';
-import type { AccountControllerGetCreditsRequest } from '@euinvoiceapi/client';
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -89,11 +88,10 @@ import {
   Configuration,
   AccountApi,
 } from '@euinvoiceapi/client';
-import type { AccountControllerGetUsageRequest } from '@euinvoiceapi/client';
 
 async function example() {
   console.log("🚀 Testing @euinvoiceapi/client SDK...");
-  const config = new Configuration({ 
+  const config = new Configuration({
     // To configure API key authorization: ApiKeyAuth
     apiKey: "YOUR API KEY",
   });
@@ -137,4 +135,3 @@ This endpoint does not need any parameter.
 | **500** | Normalized API error response. |  * X-Trace-ID - Trace ID for correlating this request with application logs and retained traces. Include it when contacting support. This header may be absent when a request is rejected before the API observability interceptor. <br>  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-

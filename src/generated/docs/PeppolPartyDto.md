@@ -15,28 +15,20 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PeppolPartyDto } from '@euinvoiceapi/client'
+import type { PeppolPartyDto } from '@euinvoiceapi/client';
 
-// TODO: Update the object below with actual values
 const example = {
-  "name": null,
-  "endpoint": null,
-  "address": null,
-  "enterpriseNumber": null,
-  "vatId": null,
-} satisfies PeppolPartyDto
-
-console.log(example)
-
-// Convert the instance to a JSON string
-const exampleJSON: string = JSON.stringify(example)
-console.log(exampleJSON)
-
-// Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as PeppolPartyDto
-console.log(exampleParsed)
+  "name": "Example Seller",
+  "endpoint": {
+    "schemeId": "0208",
+    "id": "0123456749",
+  },
+  "enterpriseNumber": "0123456749",
+  "vatId": "BE0123456749",
+  "address": {
+    "countryCode": "BE",
+  },
+} satisfies PeppolPartyDto;
 ```
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-

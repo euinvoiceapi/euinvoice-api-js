@@ -15,28 +15,15 @@ Name | Type
 ## Example
 
 ```typescript
-import type { InvoicesControllerGenerateXRechnung401Response } from '@euinvoiceapi/client'
+import { InvoicesControllerGenerateXRechnung401ResponseCodeEnum } from '@euinvoiceapi/client';
+import type { InvoicesControllerGenerateXRechnung401Response } from '@euinvoiceapi/client';
 
-// TODO: Update the object below with actual values
 const example = {
   "statusCode": 401,
-  "code": UNAUTHORIZED,
-  "message": Unauthorized.,
-  "resolution": Provide valid authentication credentials.,
-  "details": null,
-} satisfies InvoicesControllerGenerateXRechnung401Response
-
-console.log(example)
-
-// Convert the instance to a JSON string
-const exampleJSON: string = JSON.stringify(example)
-console.log(exampleJSON)
-
-// Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as InvoicesControllerGenerateXRechnung401Response
-console.log(exampleParsed)
+  "code": InvoicesControllerGenerateXRechnung401ResponseCodeEnum.Unauthorized,
+  "message": "Unauthorized.",
+  "resolution": "Provide valid authentication credentials.",
+} satisfies InvoicesControllerGenerateXRechnung401Response;
 ```
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-

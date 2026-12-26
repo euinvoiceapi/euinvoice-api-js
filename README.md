@@ -145,6 +145,8 @@ For a domestic B2C invoice (`transactionCode: 'B2C'`), set the buyer's
 `electronicAddressSchemeId` to `'EM'` and `electronicAddress` to the buyer's email
 address without a scheme prefix. For domestic B2B, use `'0225'` for the buyer's
 routing address, distinct from the legal SIREN identifier scheme (`'0002'`).
+When building a typed `FacturXInputDto`, use `FacturXInputDtoTransactionCodeEnum.B2C`
+for the wire value `B2C`.
 
 ```ts
 import type { FacturXInputDto } from '@euinvoiceapi/client';
@@ -247,10 +249,12 @@ npm run test:consumer
 npm audit
 ```
 
-`npm run generate:check` regenerates the API code and fails if the checked-in generated files
-are out of date. Before generation, XML and PDF request bodies for invoice parsing and validation
-are normalized to binary so the generated client accepts raw `Blob` data for every supported
-document format.
+`npm run generate:check` regenerates the client and its reference docs and fails if the checked-in
+output is out of date. The generator normalizes the main invoice parse and validate request bodies
+to binary so those methods accept raw `Blob` data. The generated ZUGFeRD-specific parser example
+uses XML text to match that method's existing `string` parameter.
+`npm test` compiles the TypeScript snippets in the reference docs and the DE, FR, and BE README
+examples against the built SDK without making API requests.
 
 ## Install
 
