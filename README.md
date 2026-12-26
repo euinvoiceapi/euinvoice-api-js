@@ -4,8 +4,9 @@ TypeScript/JavaScript client for the EU Invoice API, published on npm as
 [`@euinvoiceapi/client`](https://www.npmjs.com/package/@euinvoiceapi/client).
 
 Generate, validate, and parse [German XRechnung and ZUGFeRD](#germany-xrechnung-and-zugferd),
-[French Factur-X](#france-factur-x), and [Belgian Peppol BIS Billing](#belgium-peppol-bis-billing)
-documents.
+[French Factur-X](#france-factur-x), and [Belgian Peppol BIS Billing 3.0](#belgium-peppol-bis-billing)
+documents. Belgian support starts with SDK `0.11.0` and covers UBL 2.1 XML invoices
+and credit notes, not PDF generation or Peppol network delivery.
 
 ## Requirements
 
@@ -218,9 +219,11 @@ const parsed = report.valid ? await peppol.parse(document, 'text/xml') : undefin
 
 Validation and parsing accept XML only (`application/xml` by default, or `text/xml`).
 The API validates the document and returns selected fields and declared totals when parsing;
-the result is not a lossless copy of the UBL document. Keep Belgian enterprise numbers and
-endpoint IDs as strings to preserve leading zeros. Payment due dates are supported only
-for `380`. The API does not send documents over Peppol or verify network registration or delivery.
+the result is not a lossless copy of the UBL document. Provide an endpoint ID for both the
+seller and the buyer: use scheme `0208` for the 10-digit KBO/BCE enterprise number or `9925`
+for the Belgian VAT number (`BE` plus those 10 digits). Keep both identifiers as strings
+to preserve leading zeros. Payment due dates are supported only for `380`. The API does not
+send documents over Peppol or verify network registration or delivery.
 
 ## Important behavior
 
