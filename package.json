@@ -59,7 +59,7 @@
     "test:consumer": "node scripts/test-consumer-install.mjs"
   },
   "devDependencies": {
-    "@openapitools/openapi-generator-cli": "2.44.1",
+    "@openapitools/openapi-generator-cli": "2.45.0",
     "typescript": "7.1.2"
   }
 }
