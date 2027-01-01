@@ -61,5 +61,10 @@
   "devDependencies": {
     "@openapitools/openapi-generator-cli": "2.44.1",
     "typescript": "7.1.2"
+  },
+  "overrides": {
+    "@openapitools/openapi-generator-cli": {
+      "glob": "15.0.14"
+    }
   }
 }
