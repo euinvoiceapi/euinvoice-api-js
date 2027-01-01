@@ -13,6 +13,9 @@ and credit notes, not PDF generation or Peppol network delivery.
 - Node.js 20 or later to use the client
 - Node.js 22 or later and Java 17 or later to regenerate the client
 
+The generator's `glob` dependency is overridden to a patched major version until
+the upstream generator updates its pinned dependency.
+
 ## Build the client
 
 ```bash
